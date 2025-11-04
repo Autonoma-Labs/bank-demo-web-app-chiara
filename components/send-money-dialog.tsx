@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import {
   Dialog,
   DialogContent,
@@ -21,7 +21,7 @@ import { Building, User } from "lucide-react"
 interface SendMoneyDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onSuccess: (amount: string, recipient: string) => void
+  onSuccess: (amount: string, recipient: string, fromAccount?: string, toAccount?: string) => void
 }
 
 // Update the SendMoneyDialog component to include account selection
@@ -32,6 +32,19 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
   const [recipient, setRecipient] = useState("")
   const [fromAccount, setFromAccount] = useState("checking")
   const [toAccount, setToAccount] = useState("savings")
+  const [activeTab, setActiveTab] = useState("external")
+
+  // Reset form when dialog closes
+  useEffect(() => {
+    if (!open) {
+      setAmount("")
+      setRecipient("")
+      setFromAccount("checking")
+      setToAccount("savings")
+      setTransferType("ach")
+      setActiveTab("external")
+    }
+  }, [open])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -41,12 +54,15 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
       setLoading(false)
 
       // For external transfers, use the selected account
-      if ((e.target as HTMLFormElement).closest('[data-value="external"]')) {
-        onSuccess(amount, recipient || "recipient", fromAccount)
+      if (activeTab === "external") {
+        // Ensure we use the current fromAccount state value
+        const account = fromAccount || "checking"
+        onSuccess(amount, recipient || "recipient", account)
       } else {
         // For internal transfers, we're moving money between accounts
-        // The net effect is the same as sending money from one account
-        onSuccess(amount, `Internal Transfer to ${toAccount === "checking" ? "Checking" : "Savings"}`, fromAccount)
+        const from = fromAccount || "checking"
+        const to = toAccount || "savings"
+        onSuccess(amount, `Internal Transfer to ${to === "checking" ? "Checking" : "Savings"}`, from, to)
       }
     }, 1500)
   }
@@ -55,10 +71,10 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Send Money</DialogTitle>
+          <DialogTitle className="text-[#1B365D]">Send Money</DialogTitle>
           <DialogDescription>Transfer funds to individuals or businesses</DialogDescription>
         </DialogHeader>
-        <Tabs defaultValue="external" className="w-full">
+        <Tabs defaultValue="external" value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2 bg-gray-100">
             <TabsTrigger value="external" className="data-[state=active]:bg-white">
               External Transfer
@@ -67,7 +83,7 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
               Between Accounts
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="external" data-value="external">
+          <TabsContent value="external">
             <form onSubmit={handleSubmit}>
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
@@ -76,7 +92,7 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
                     <Button
                       type="button"
                       variant={transferType === "ach" ? "default" : "outline"}
-                      className={transferType === "ach" ? "bg-blue-600 hover:bg-blue-700" : ""}
+                      className={transferType === "ach" ? "bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white" : ""}
                       onClick={() => setTransferType("ach")}
                     >
                       <Building className="mr-2 h-4 w-4" />
@@ -85,7 +101,7 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
                     <Button
                       type="button"
                       variant={transferType === "wire" ? "default" : "outline"}
-                      className={transferType === "wire" ? "bg-blue-600 hover:bg-blue-700" : ""}
+                      className={transferType === "wire" ? "bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white" : ""}
                       onClick={() => setTransferType("wire")}
                     >
                       <User className="mr-2 h-4 w-4" />
@@ -142,13 +158,13 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" className="bg-blue-600 hover:bg-blue-700" disabled={loading}>
+                <Button type="submit" className="bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white shadow-md" disabled={loading}>
                   {loading ? "Processing..." : "Send Money"}
                 </Button>
               </DialogFooter>
             </form>
           </TabsContent>
-          <TabsContent value="internal" data-value="internal">
+          <TabsContent value="internal">
             <form onSubmit={handleSubmit}>
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
@@ -194,7 +210,7 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" className="bg-blue-600 hover:bg-blue-700" disabled={loading}>
+                <Button type="submit" className="bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white shadow-md" disabled={loading}>
                   {loading ? "Processing..." : "Transfer Funds"}
                 </Button>
               </DialogFooter>

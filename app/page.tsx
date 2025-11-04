@@ -1,11 +1,13 @@
 "use client"
 
-import { DollarSign, CreditCard, Send, Plus, ArrowUpRight, Download, Filter, Search } from "lucide-react"
-import { useState } from "react"
+import { DollarSign, CreditCard, Send, Plus, ArrowUpRight, Download, Filter, Search, TrendingUp, FileText, Bell, LineChart, PieChart, BarChart3 } from "lucide-react"
+import { useState, useMemo } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { MainNav } from "@/components/main-nav"
 import { Overview } from "@/components/overview"
 import { RecentTransactions } from "@/components/recent-transactions"
@@ -27,6 +29,11 @@ export default function DashboardPage() {
   const [activeCards, setActiveCards] = useState(3)
   const [pendingCards, setPendingCards] = useState(1)
   const [transactions, setTransactions] = useState<any[]>([])
+  
+  // Filter and search states
+  const [searchQuery, setSearchQuery] = useState("")
+  const [filterType, setFilterType] = useState("all")
+  const [showFilter, setShowFilter] = useState(false)
 
   const { toast } = useToast()
 
@@ -60,21 +67,45 @@ export default function DashboardPage() {
     })
   }
 
-  const handleSendMoneySuccess = (amount: string, recipient: string, fromAccount = "checking") => {
+  const handleSendMoneySuccess = (amount: string, recipient: string, fromAccount = "checking", toAccount?: string) => {
     setSendMoneyOpen(false)
     const amountNum = Number.parseFloat(amount)
 
-    // Update the appropriate account balance
-    if (fromAccount === "checking") {
-      setCheckingBalance((prev) => {
-        const newBalance = prev - amountNum
-        return Number.parseFloat(newBalance.toFixed(2))
-      })
+    // Check if this is an internal transfer
+    if (toAccount && recipient.includes("Internal Transfer")) {
+      // Internal transfer: deduct from one account, add to another
+      if (fromAccount === "checking") {
+        setCheckingBalance((prev) => {
+          const newBalance = prev - amountNum
+          return Number.parseFloat(newBalance.toFixed(2))
+        })
+        setSavingsBalance((prev) => {
+          const newBalance = prev + amountNum
+          return Number.parseFloat(newBalance.toFixed(2))
+        })
+      } else {
+        setSavingsBalance((prev) => {
+          const newBalance = prev - amountNum
+          return Number.parseFloat(newBalance.toFixed(2))
+        })
+        setCheckingBalance((prev) => {
+          const newBalance = prev + amountNum
+          return Number.parseFloat(newBalance.toFixed(2))
+        })
+      }
     } else {
-      setSavingsBalance((prev) => {
-        const newBalance = prev - amountNum
-        return Number.parseFloat(newBalance.toFixed(2))
-      })
+      // External transfer: deduct from selected account
+      if (fromAccount === "checking") {
+        setCheckingBalance((prev) => {
+          const newBalance = prev - amountNum
+          return Number.parseFloat(newBalance.toFixed(2))
+        })
+      } else {
+        setSavingsBalance((prev) => {
+          const newBalance = prev - amountNum
+          return Number.parseFloat(newBalance.toFixed(2))
+        })
+      }
     }
 
     // Add to transactions
@@ -85,15 +116,15 @@ export default function DashboardPage() {
         " at " +
         new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
       amount: amountNum,
-      type: "debit",
+      type: toAccount ? "transfer" : "debit",
     }
 
     setTransactions((prev) => [newTransaction, ...prev])
 
     toast({
       variant: "success",
-      title: "Money Sent Successfully",
-      description: `$${amount} has been sent to ${recipient}. The transaction has been processed.`,
+      title: "Transfer Successful",
+      description: `$${amount} has been ${toAccount ? "transferred" : "sent"} successfully.`,
     })
   }
 
@@ -115,6 +146,94 @@ export default function DashboardPage() {
     })
   }
 
+  // Export functionality
+  const handleExport = (accountType: "checking" | "savings") => {
+    const balance = accountType === "checking" ? checkingBalance : savingsBalance
+    const accountName = accountType === "checking" ? "Checking" : "Savings"
+    
+    const csvContent = `Account Type,Balance,Date\n${accountName},$${balance.toFixed(2)},${new Date().toLocaleDateString()}\n\nTransactions\nName,Date,Amount,Type\n`
+    
+    const relevantTransactions = transactions.filter(t => 
+      (accountType === "checking" && t.type !== "credit") || 
+      (accountType === "savings" && t.type === "credit")
+    )
+    
+    const transactionsCsv = relevantTransactions.map(t => 
+      `${t.name},${t.date},$${t.amount.toFixed(2)},${t.type}`
+    ).join("\n")
+    
+    const fullCsv = csvContent + transactionsCsv
+    
+    const blob = new Blob([fullCsv], { type: "text/csv" })
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `${accountName.toLowerCase()}-account-${new Date().toISOString().split("T")[0]}.csv`
+    a.click()
+    window.URL.revokeObjectURL(url)
+    
+    toast({
+      variant: "success",
+      title: "Export Successful",
+      description: `Your ${accountName} account data has been downloaded.`,
+    })
+  }
+
+  // Default transactions for display
+  const defaultTransactions = [
+    {
+      name: "AWS Cloud Services",
+      date: "Apr 24, 2023 at 1:30 PM",
+      amount: 350,
+      type: "debit" as const,
+    },
+    {
+      name: "GitHub Pro",
+      date: "Apr 22, 2023 at 11:45 AM",
+      amount: 12,
+      type: "debit" as const,
+    },
+    {
+      name: "Investor Deposit",
+      date: "Apr 20, 2023 at 9:00 AM",
+      amount: 50000,
+      type: "credit" as const,
+    },
+    {
+      name: "Stripe Payment",
+      date: "Apr 18, 2023 at 3:15 PM",
+      amount: 2500,
+      type: "credit" as const,
+    },
+    {
+      name: "Google Suite",
+      date: "Apr 15, 2023 at 10:30 AM",
+      amount: 75,
+      type: "debit" as const,
+    },
+  ]
+
+  // Filtered transactions
+  const filteredTransactions = useMemo(() => {
+    // Combine new transactions with defaults
+    let all = [...transactions, ...defaultTransactions]
+    
+    // Apply filters
+    if (filterType !== "all") {
+      all = all.filter(t => t.type === filterType)
+    }
+    
+    if (searchQuery) {
+      all = all.filter(t => 
+        t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        t.date.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    }
+    
+    // Limit to 5 most recent
+    return all.slice(0, 5)
+  }, [transactions, filterType, searchQuery])
+
   // Format currency values
   const formatCurrency = (value: number) => {
     return value.toLocaleString("en-US", {
@@ -123,144 +242,232 @@ export default function DashboardPage() {
     })
   }
 
+  const totalBalance = checkingBalance + savingsBalance
+
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      <div className="border-b">
-        <div className="flex h-16 items-center px-4">
-          <MainNav className="mx-6" />
+    <div className="flex min-h-screen flex-col bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50">
+      <div className="gradient-nav border-b border-slate-200/50 shadow-sm">
+        <div className="flex h-20 items-center px-6 lg:px-8">
+          <MainNav className="mx-0" />
           <div className="ml-auto flex items-center space-x-4">
             <UserNav />
           </div>
         </div>
       </div>
-      <div className="flex-1 space-y-4 p-8 pt-6">
-        <div className="flex items-center justify-between space-y-2">
-          <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
-          <div className="flex items-center space-x-2">
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white" onClick={() => setAddMoneyOpen(true)}>
+      <div className="flex-1 space-y-6 p-6 lg:p-8 pt-8">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-4xl font-bold tracking-tight text-[#1B365D]">Welcome Back</h1>
+            <p className="text-muted-foreground mt-1">Here's your financial overview</p>
+          </div>
+          <div className="flex items-center space-x-3">
+            <Button 
+              className="bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white shadow-lg hover:shadow-xl transition-all duration-300" 
+              onClick={() => setAddMoneyOpen(true)}
+            >
               <Plus className="mr-2 h-4 w-4" />
               Add Money
             </Button>
           </div>
         </div>
-        <Tabs defaultValue="overview" className="space-y-4">
-          <TabsList className="bg-gray-100">
-            <TabsTrigger value="overview" className="data-[state=active]:bg-white">
+        
+        {/* Total Balance Card */}
+        <Card className="border-0 shadow-xl bg-gradient-to-br from-[#1B365D] to-[#2C5282] text-white card-hover">
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-blue-100 mb-1">Total Portfolio Value</p>
+                <p className="text-5xl font-bold mb-2">${formatCurrency(totalBalance)}</p>
+                <p className="text-sm text-blue-100 flex items-center">
+                  <TrendingUp className="h-4 w-4 mr-1" />
+                  +12.5% from last month
+                </p>
+              </div>
+              <div className="hidden md:block">
+                <div className="w-32 h-32 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center">
+                  <DollarSign className="h-16 w-16 text-white/80" />
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Tabs defaultValue="overview" className="space-y-6">
+          <TabsList className="bg-white/80 backdrop-blur-sm border border-slate-200 shadow-sm">
+            <TabsTrigger value="overview" className="data-[state=active]:bg-[#1B365D] data-[state=active]:text-white">
               Overview
             </TabsTrigger>
-            <TabsTrigger value="analytics" className="data-[state=active]:bg-white">
+            <TabsTrigger value="analytics" className="data-[state=active]:bg-[#1B365D] data-[state=active]:text-white">
               Analytics
             </TabsTrigger>
-            <TabsTrigger value="reports" className="data-[state=active]:bg-white">
+            <TabsTrigger value="reports" className="data-[state=active]:bg-[#1B365D] data-[state=active]:text-white">
               Reports
             </TabsTrigger>
-            <TabsTrigger value="notifications" className="data-[state=active]:bg-white">
+            <TabsTrigger value="notifications" className="data-[state=active]:bg-[#1B365D] data-[state=active]:text-white">
               Notifications
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="overview" className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              <Card className="border border-gray-200">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Checking Account</CardTitle>
-                  <DollarSign className="h-4 w-4 text-blue-600" />
+          
+          <TabsContent value="overview" className="space-y-6">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <Card className="border-slate-200 shadow-lg card-hover">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                  <CardTitle className="text-base font-semibold text-[#1B365D]">Checking Account</CardTitle>
+                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
+                    <DollarSign className="h-5 w-5 text-white" />
+                  </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">${formatCurrency(checkingBalance)}</div>
+                  <div className="text-3xl font-bold text-[#1B365D] mb-1">${formatCurrency(checkingBalance)}</div>
                   <p className="text-xs text-muted-foreground">Available Balance</p>
+                  <div className="mt-4 pt-4 border-t border-slate-100">
+                    <p className="text-xs text-muted-foreground mb-2">Quick Actions</p>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1 border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D] transition-colors"
+                        onClick={() => setSendMoneyOpen(true)}
+                      >
+                        <Send className="mr-2 h-3 w-3" />
+                        Send
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="flex-1 border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D] transition-colors"
+                        onClick={() => handleExport("checking")}
+                      >
+                        <Download className="mr-2 h-3 w-3" />
+                        Export
+                      </Button>
+                    </div>
+                  </div>
                 </CardContent>
-                <CardFooter className="flex justify-between">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="border-blue-200 hover:bg-blue-50 hover:text-blue-700"
-                    onClick={() => setSendMoneyOpen(true)}
-                  >
-                    <Send className="mr-2 h-4 w-4" />
-                    Send
-                  </Button>
-                  <Button variant="outline" size="sm" className="border-blue-200 hover:bg-blue-50 hover:text-blue-700">
-                    <Download className="mr-2 h-4 w-4" />
-                    Export
-                  </Button>
-                </CardFooter>
               </Card>
-              <Card className="border border-gray-200">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Savings Account</CardTitle>
-                  <DollarSign className="h-4 w-4 text-blue-600" />
+              
+              <Card className="border-slate-200 shadow-lg card-hover">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                  <CardTitle className="text-base font-semibold text-[#1B365D]">Savings Account</CardTitle>
+                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center">
+                    <DollarSign className="h-5 w-5 text-white" />
+                  </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">${formatCurrency(savingsBalance)}</div>
+                  <div className="text-3xl font-bold text-[#1B365D] mb-1">${formatCurrency(savingsBalance)}</div>
                   <p className="text-xs text-muted-foreground">Available Balance</p>
+                  <div className="mt-4 pt-4 border-t border-slate-100">
+                    <p className="text-xs text-muted-foreground mb-2">Quick Actions</p>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1 border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D] transition-colors"
+                        onClick={() => setSendMoneyOpen(true)}
+                      >
+                        <Send className="mr-2 h-3 w-3" />
+                        Send
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="flex-1 border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D] transition-colors"
+                        onClick={() => handleExport("savings")}
+                      >
+                        <Download className="mr-2 h-3 w-3" />
+                        Export
+                      </Button>
+                    </div>
+                  </div>
                 </CardContent>
-                <CardFooter className="flex justify-between">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="border-blue-200 hover:bg-blue-50 hover:text-blue-700"
-                    onClick={() => setSendMoneyOpen(true)}
-                  >
-                    <Send className="mr-2 h-4 w-4" />
-                    Send
-                  </Button>
-                  <Button variant="outline" size="sm" className="border-blue-200 hover:bg-blue-50 hover:text-blue-700">
-                    <Download className="mr-2 h-4 w-4" />
-                    Export
-                  </Button>
-                </CardFooter>
               </Card>
-              <Card className="border border-gray-200">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Virtual Cards</CardTitle>
-                  <CreditCard className="h-4 w-4 text-blue-600" />
+              
+              <Card className="border-slate-200 shadow-lg card-hover">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                  <CardTitle className="text-base font-semibold text-[#1B365D]">Virtual Cards</CardTitle>
+                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center">
+                    <CreditCard className="h-5 w-5 text-white" />
+                  </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{activeCards} Active</div>
+                  <div className="text-3xl font-bold text-[#1B365D] mb-1">{activeCards} Active</div>
                   <p className="text-xs text-muted-foreground">+{pendingCards} pending approval</p>
+                  <div className="mt-4 pt-4 border-t border-slate-100">
+                    <Button
+                      className="w-full bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white shadow-md hover:shadow-lg transition-all"
+                      onClick={() => setNewCardOpen(true)}
+                    >
+                      <Plus className="mr-2 h-4 w-4" />
+                      Create New Card
+                    </Button>
+                  </div>
                 </CardContent>
-                <CardFooter>
-                  <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-                    onClick={() => setNewCardOpen(true)}
-                  >
-                    <Plus className="mr-2 h-4 w-4" />
-                    Create a New Card
-                  </Button>
-                </CardFooter>
               </Card>
             </div>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-              <Card className="col-span-4 border border-gray-200">
+            
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
+              <Card className="col-span-4 border-slate-200 shadow-lg">
                 <CardHeader>
-                  <CardTitle>Overview</CardTitle>
+                  <CardTitle className="text-[#1B365D]">Financial Overview</CardTitle>
+                  <CardDescription>Monthly transaction activity and trends</CardDescription>
                 </CardHeader>
                 <CardContent className="pl-2">
                   <Overview />
                 </CardContent>
               </Card>
-              <Card className="col-span-3 border border-gray-200">
-                <CardHeader className="flex flex-row items-center">
-                  <div className="grid gap-2">
-                    <CardTitle>Recent Transactions</CardTitle>
-                    <CardDescription>You made 14 transactions this month.</CardDescription>
+              
+              <Card className="col-span-3 border-slate-200 shadow-lg">
+                <CardHeader>
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <CardTitle className="text-[#1B365D]">Recent Transactions</CardTitle>
+                      <CardDescription className="mt-1">You made {transactions.length + 14} transactions this month.</CardDescription>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="icon" 
+                        className="border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D]"
+                        onClick={() => setShowFilter(!showFilter)}
+                      >
+                        <Filter className="h-4 w-4" />
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="icon" 
+                        className="border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D]"
+                      >
+                        <Search className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
-                  <div className="ml-auto flex items-center gap-2">
-                    <Button variant="outline" size="icon" className="border-blue-200 hover:bg-blue-50">
-                      <Filter className="h-4 w-4" />
-                      <span className="sr-only">Filter</span>
-                    </Button>
-                    <Button variant="outline" size="icon" className="border-blue-200 hover:bg-blue-50">
-                      <Search className="h-4 w-4" />
-                      <span className="sr-only">Search</span>
-                    </Button>
-                  </div>
+                  {showFilter && (
+                    <div className="mb-4 space-y-2 p-3 bg-slate-50 rounded-lg border border-slate-200">
+                      <Input
+                        placeholder="Search transactions..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="mb-2"
+                      />
+                      <Select value={filterType} onValueChange={setFilterType}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Filter by type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Transactions</SelectItem>
+                          <SelectItem value="credit">Deposits</SelectItem>
+                          <SelectItem value="debit">Withdrawals</SelectItem>
+                          <SelectItem value="transfer">Transfers</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
                 </CardHeader>
                 <CardContent>
-                  <RecentTransactions newTransactions={transactions} />
+                  <RecentTransactions allTransactions={filteredTransactions} />
                 </CardContent>
                 <CardFooter>
-                  <Button className="w-full border-blue-200 hover:bg-blue-50 hover:text-blue-700" variant="outline">
+                  <Button className="w-full border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D] transition-colors" variant="outline">
                     <ArrowUpRight className="mr-2 h-4 w-4" />
                     View All Transactions
                   </Button>
@@ -268,13 +475,243 @@ export default function DashboardPage() {
               </Card>
             </div>
           </TabsContent>
+          
+          <TabsContent value="analytics" className="space-y-6">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <Card className="border-slate-200 shadow-lg card-hover">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-[#1B365D]">
+                    <LineChart className="h-5 w-5" />
+                    Spending Trends
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex justify-between text-sm mb-1">
+                        <span className="text-muted-foreground">This Month</span>
+                        <span className="font-semibold">$12,450</span>
+                      </div>
+                      <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full" style={{ width: "75%" }}></div>
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex justify-between text-sm mb-1">
+                        <span className="text-muted-foreground">Last Month</span>
+                        <span className="font-semibold">$15,230</span>
+                      </div>
+                      <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div className="h-full bg-gradient-to-r from-slate-400 to-slate-500 rounded-full" style={{ width: "100%" }}></div>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-4">18.3% decrease from last month</p>
+                </CardContent>
+              </Card>
+              
+              <Card className="border-slate-200 shadow-lg card-hover">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-[#1B365D]">
+                    <PieChart className="h-5 w-5" />
+                    Category Breakdown
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {[
+                      { name: "Business Expenses", amount: "$8,450", color: "bg-blue-500", width: "60%" },
+                      { name: "Payments", amount: "$3,200", color: "bg-emerald-500", width: "23%" },
+                      { name: "Services", amount: "$800", color: "bg-purple-500", width: "6%" },
+                    ].map((item, i) => (
+                      <div key={i}>
+                        <div className="flex justify-between text-sm mb-1">
+                          <span className="text-muted-foreground">{item.name}</span>
+                          <span className="font-semibold">{item.amount}</span>
+                        </div>
+                        <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
+                          <div className={`h-full ${item.color} rounded-full`} style={{ width: item.width }}></div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card className="border-slate-200 shadow-lg card-hover">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-[#1B365D]">
+                    <BarChart3 className="h-5 w-5" />
+                    Account Growth
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="text-center">
+                      <div className="text-3xl font-bold text-[#1B365D] mb-1">+12.5%</div>
+                      <p className="text-xs text-muted-foreground">Monthly Growth</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 pt-4 border-t">
+                      <div>
+                        <p className="text-xs text-muted-foreground mb-1">Income</p>
+                        <p className="text-lg font-semibold text-emerald-600">+$45,230</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground mb-1">Expenses</p>
+                        <p className="text-lg font-semibold text-red-600">-$12,450</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+            
+            <Card className="border-slate-200 shadow-lg">
+              <CardHeader>
+                <CardTitle className="text-[#1B365D]">Detailed Analytics</CardTitle>
+                <CardDescription>Comprehensive financial analysis and insights</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="p-4 bg-gradient-to-r from-blue-50 to-slate-50 rounded-lg border border-slate-200">
+                    <h4 className="font-semibold text-[#1B365D] mb-2">Cash Flow Analysis</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Your account shows positive cash flow with consistent growth. The average monthly 
+                      transaction volume has increased by 15% compared to the previous quarter.
+                    </p>
+                  </div>
+                  <div className="p-4 bg-gradient-to-r from-emerald-50 to-slate-50 rounded-lg border border-slate-200">
+                    <h4 className="font-semibold text-[#1B365D] mb-2">Investment Opportunities</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Based on your spending patterns, we recommend exploring our premium investment 
+                      products to maximize your returns and diversify your portfolio.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="reports" className="space-y-6">
+            <Card className="border-slate-200 shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-[#1B365D]">
+                  <FileText className="h-5 w-5" />
+                  Financial Reports
+                </CardTitle>
+                <CardDescription>Generate and download comprehensive financial reports</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="p-4 border border-slate-200 rounded-lg hover:border-[#1B365D] transition-colors cursor-pointer">
+                    <h4 className="font-semibold text-[#1B365D] mb-2">Monthly Statement</h4>
+                    <p className="text-sm text-muted-foreground mb-3">Download your complete monthly account statement</p>
+                    <Button variant="outline" size="sm" className="w-full">
+                      <Download className="mr-2 h-4 w-4" />
+                      Download PDF
+                    </Button>
+                  </div>
+                  <div className="p-4 border border-slate-200 rounded-lg hover:border-[#1B365D] transition-colors cursor-pointer">
+                    <h4 className="font-semibold text-[#1B365D] mb-2">Transaction History</h4>
+                    <p className="text-sm text-muted-foreground mb-3">Export all transactions as CSV</p>
+                    <Button variant="outline" size="sm" className="w-full" onClick={() => {
+                      const allTransactions = [...transactions, ...Array(14).fill(null).map((_, i) => ({
+                        name: `Transaction ${i + 1}`,
+                        date: new Date().toLocaleDateString(),
+                        amount: Math.random() * 1000,
+                        type: Math.random() > 0.5 ? "credit" : "debit"
+                      }))]
+                      const csv = "Name,Date,Amount,Type\n" + allTransactions.map(t => 
+                        `${t.name},${t.date},$${t.amount.toFixed(2)},${t.type}`
+                      ).join("\n")
+                      const blob = new Blob([csv], { type: "text/csv" })
+                      const url = window.URL.createObjectURL(blob)
+                      const a = document.createElement("a")
+                      a.href = url
+                      a.download = `transactions-${new Date().toISOString().split("T")[0]}.csv`
+                      a.click()
+                      window.URL.revokeObjectURL(url)
+                      toast({
+                        variant: "success",
+                        title: "Report Downloaded",
+                        description: "Your transaction history has been exported.",
+                      })
+                    }}>
+                      <Download className="mr-2 h-4 w-4" />
+                      Download CSV
+                    </Button>
+                  </div>
+                  <div className="p-4 border border-slate-200 rounded-lg hover:border-[#1B365D] transition-colors cursor-pointer">
+                    <h4 className="font-semibold text-[#1B365D] mb-2">Tax Summary</h4>
+                    <p className="text-sm text-muted-foreground mb-3">Year-to-date tax documentation</p>
+                    <Button variant="outline" size="sm" className="w-full">
+                      <Download className="mr-2 h-4 w-4" />
+                      Download PDF
+                    </Button>
+                  </div>
+                  <div className="p-4 border border-slate-200 rounded-lg hover:border-[#1B365D] transition-colors cursor-pointer">
+                    <h4 className="font-semibold text-[#1B365D] mb-2">Account Summary</h4>
+                    <p className="text-sm text-muted-foreground mb-3">Complete account overview report</p>
+                    <Button variant="outline" size="sm" className="w-full">
+                      <Download className="mr-2 h-4 w-4" />
+                      Download PDF
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="notifications" className="space-y-6">
+            <Card className="border-slate-200 shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-[#1B365D]">
+                  <Bell className="h-5 w-5" />
+                  Notifications
+                </CardTitle>
+                <CardDescription>Stay informed about your account activity</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {[
+                    { title: "Large Transaction Alert", message: "A transaction of $5,000 was processed from your checking account", time: "2 hours ago", type: "alert" },
+                    { title: "Card Approved", message: "Your new virtual card has been approved and is ready to use", time: "1 day ago", type: "success" },
+                    { title: "Monthly Statement Ready", message: "Your monthly account statement for April is now available", time: "2 days ago", type: "info" },
+                    { title: "Security Update", message: "Your account security settings have been updated", time: "3 days ago", type: "info" },
+                  ].map((notification, i) => (
+                    <div key={i} className="p-4 border border-slate-200 rounded-lg hover:border-[#1B365D] transition-colors">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-[#1B365D] mb-1">{notification.title}</h4>
+                          <p className="text-sm text-muted-foreground">{notification.message}</p>
+                          <p className="text-xs text-muted-foreground mt-2">{notification.time}</p>
+                        </div>
+                        <div className={`h-2 w-2 rounded-full ml-4 ${
+                          notification.type === "alert" ? "bg-red-500" :
+                          notification.type === "success" ? "bg-emerald-500" : "bg-blue-500"
+                        }`}></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+              <CardFooter>
+                <Button variant="outline" className="w-full">
+                  View All Notifications
+                </Button>
+              </CardFooter>
+            </Card>
+          </TabsContent>
         </Tabs>
       </div>
       <AddMoneyDialog open={addMoneyOpen} onOpenChange={setAddMoneyOpen} onSuccess={handleAddMoneySuccess} />
       <NewCardDialog open={newCardOpen} onOpenChange={setNewCardOpen} onSuccess={handleNewCardSuccess} />
-      <SendMoneyDialog open={sendMoneyOpen} onOpenChange={setSendMoneyOpen} onSuccess={handleSendMoneySuccess} />
+      <SendMoneyDialog 
+        open={sendMoneyOpen} 
+        onOpenChange={setSendMoneyOpen} 
+        onSuccess={(amount, recipient, fromAccount, toAccount) => handleSendMoneySuccess(amount, recipient, fromAccount, toAccount)} 
+      />
       <Toaster />
     </div>
   )
 }
-

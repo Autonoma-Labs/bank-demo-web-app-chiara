@@ -42,8 +42,8 @@ export function AddMoneyDialog({ open, onOpenChange, onSuccess }: AddMoneyDialog
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Add Money</DialogTitle>
-          <DialogDescription>Transfer funds to your Autonoma account</DialogDescription>
+          <DialogTitle className="text-[#1B365D]">Add Money</DialogTitle>
+          <DialogDescription>Transfer funds to your J.P. Morgan account</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4 py-4">
@@ -65,7 +65,7 @@ export function AddMoneyDialog({ open, onOpenChange, onSuccess }: AddMoneyDialog
               <Label>Transfer Method</Label>
               <RadioGroup value={method} onValueChange={setMethod} className="grid grid-cols-2 gap-4">
                 <div
-                  className={`flex flex-col items-center justify-between rounded-md border-2 p-4 ${method === "ach" ? "border-blue-600" : "border-gray-200"}`}
+                  className={`flex flex-col items-center justify-between rounded-md border-2 p-4 transition-colors ${method === "ach" ? "border-[#1B365D] bg-blue-50" : "border-gray-200 hover:border-slate-300"}`}
                 >
                   <RadioGroupItem value="ach" id="ach" className="sr-only" />
                   <Bank className="mb-3 h-6 w-6 text-blue-600" />
@@ -74,7 +74,7 @@ export function AddMoneyDialog({ open, onOpenChange, onSuccess }: AddMoneyDialog
                   </Label>
                 </div>
                 <div
-                  className={`flex flex-col items-center justify-between rounded-md border-2 p-4 ${method === "card" ? "border-blue-600" : "border-gray-200"}`}
+                  className={`flex flex-col items-center justify-between rounded-md border-2 p-4 transition-colors ${method === "card" ? "border-[#1B365D] bg-blue-50" : "border-gray-200 hover:border-slate-300"}`}
                 >
                   <RadioGroupItem value="card" id="card" className="sr-only" />
                   <CreditCard className="mb-3 h-6 w-6 text-blue-600" />
@@ -89,7 +89,7 @@ export function AddMoneyDialog({ open, onOpenChange, onSuccess }: AddMoneyDialog
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-blue-600 hover:bg-blue-700" disabled={loading}>
+            <Button type="submit" className="bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white shadow-md" disabled={loading}>
               {loading ? "Processing..." : "Add Money"}
             </Button>
           </DialogFooter>

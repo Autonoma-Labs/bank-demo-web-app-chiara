@@ -43,7 +43,7 @@ export function NewCardDialog({ open, onOpenChange, onSuccess }: NewCardDialogPr
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Create New Card</DialogTitle>
+          <DialogTitle className="text-[#1B365D]">Create New Card</DialogTitle>
           <DialogDescription>Issue a new card for your business expenses</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
@@ -85,7 +85,7 @@ export function NewCardDialog({ open, onOpenChange, onSuccess }: NewCardDialogPr
               </div>
             </div>
             <div className="flex items-center space-x-2 rounded-md border p-4 mt-2">
-              <ShieldCheck className="h-5 w-5 text-blue-600" />
+              <ShieldCheck className="h-5 w-5 text-[#1B365D]" />
               <div className="flex-1 space-y-1">
                 <p className="text-sm font-medium leading-none">Secure Card Creation</p>
                 <p className="text-sm text-muted-foreground">Your card details will be encrypted and securely stored</p>
@@ -96,7 +96,7 @@ export function NewCardDialog({ open, onOpenChange, onSuccess }: NewCardDialogPr
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-blue-600 hover:bg-blue-700" disabled={loading}>
+            <Button type="submit" className="bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white shadow-md" disabled={loading}>
               {loading ? "Creating..." : "Create Card"}
             </Button>
           </DialogFooter>

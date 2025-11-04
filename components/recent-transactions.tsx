@@ -4,14 +4,15 @@ interface Transaction {
   name: string
   date: string
   amount: number
-  type: "credit" | "debit"
+  type: "credit" | "debit" | "transfer"
 }
 
 interface RecentTransactionsProps {
   newTransactions?: Transaction[]
+  allTransactions?: Transaction[]
 }
 
-export function RecentTransactions({ newTransactions = [] }: RecentTransactionsProps) {
+export function RecentTransactions({ newTransactions = [], allTransactions: providedTransactions }: RecentTransactionsProps) {
   // Default transactions
   const defaultTransactions = [
     {
@@ -46,23 +47,38 @@ export function RecentTransactions({ newTransactions = [] }: RecentTransactionsP
     },
   ]
 
-  // Combine new transactions with default ones, but limit to 5 total
-  const allTransactions = [...newTransactions, ...defaultTransactions].slice(0, 5)
+  // Use provided transactions if available, otherwise combine new with defaults
+  const allTransactions = providedTransactions || [...newTransactions, ...defaultTransactions].slice(0, 5)
+
+  if (allTransactions.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 text-center">
+        <p className="text-sm text-muted-foreground">No transactions found</p>
+        <p className="text-xs text-muted-foreground mt-1">Try adjusting your filters</p>
+      </div>
+    )
+  }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {allTransactions.map((transaction, index) => (
-        <div key={index} className="flex items-center p-2 rounded-lg hover:bg-gray-50 transition-colors">
-          <Avatar className="h-9 w-9 border border-gray-200">
+        <div key={index} className="flex items-center p-3 rounded-lg hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-200">
+          <Avatar className="h-10 w-10 border-2 border-slate-200">
             <AvatarImage src="/placeholder.svg" alt="Avatar" />
-            <AvatarFallback>{transaction.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="bg-gradient-to-br from-[#1B365D] to-[#2C5282] text-white font-semibold">
+              {transaction.name.substring(0, 2).toUpperCase()}
+            </AvatarFallback>
           </Avatar>
-          <div className="ml-4 space-y-1">
-            <p className="text-sm font-medium leading-none">{transaction.name}</p>
+          <div className="ml-4 flex-1 space-y-1">
+            <p className="text-sm font-semibold leading-none text-[#1B365D]">{transaction.name}</p>
             <p className="text-xs text-muted-foreground">{transaction.date}</p>
           </div>
-          <div className={`ml-auto font-medium ${transaction.type === "credit" ? "text-green-500" : "text-red-500"}`}>
-            {transaction.type === "credit" ? "+" : "-"}$
+          <div className={`ml-auto font-bold text-lg ${
+            transaction.type === "credit" ? "text-emerald-600" : 
+            transaction.type === "transfer" ? "text-blue-600" : 
+            "text-red-600"
+          }`}>
+            {transaction.type === "credit" ? "+" : transaction.type === "transfer" ? "→" : "-"}$
             {transaction.amount.toLocaleString("en-US", {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,

@@ -26,8 +26,8 @@ export function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">Autonoma Co.</p>
-            <p className="text-xs leading-none text-muted-foreground">admin@startup.co</p>
+            <p className="text-sm font-semibold leading-none text-[#1B365D]">J.P. Morgan Private</p>
+            <p className="text-xs leading-none text-muted-foreground">client@jpmorgan.com</p>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
