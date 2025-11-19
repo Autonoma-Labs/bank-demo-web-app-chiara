@@ -19,8 +19,8 @@ jobs:
             --fail \
             --retry 3 \
             --retry-connrefused \
-            --insecure \
-            --location 'https://api.prod.autonoma.app/v1/run/folder/cm8olka7u000qf9fg3fe4fh3v' \
+            --location 'https://autonoma.app/api/folder/cm8olka7u000qf9fg3fe4fh3v/run' \
             --header "autonoma-client-id: ${{ secrets.AUTONOMA_CLIENT_ID }}" \
             --header "autonoma-client-secret: ${{ secrets.AUTONOMA_CLIENT_SECRET }}" \
             --header "Content-Type: application/json"
+
