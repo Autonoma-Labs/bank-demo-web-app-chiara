@@ -64,7 +64,7 @@ export default function DashboardPage() {
       variant: "success",
       title: "Money Added Successfully",
       description: `$${amount} has been added to your account. The funds are now available in your checking account.`,
-      duration: 10000,
+      duration: 50000,
     })
   }
 
