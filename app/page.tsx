@@ -29,7 +29,7 @@ export default function DashboardPage() {
   const [activeCards, setActiveCards] = useState(3)
   const [pendingCards, setPendingCards] = useState(1)
   const [transactions, setTransactions] = useState<any[]>([])
-  
+
   // Filter and search states
   const [searchQuery, setSearchQuery] = useState("")
   const [filterType, setFilterType] = useState("all")
@@ -64,6 +64,7 @@ export default function DashboardPage() {
       variant: "success",
       title: "Money Added Successfully",
       description: `$${amount} has been added to your account. The funds are now available in your checking account.`,
+      duration: 10000,
     })
   }
 
@@ -150,20 +151,20 @@ export default function DashboardPage() {
   const handleExport = (accountType: "checking" | "savings") => {
     const balance = accountType === "checking" ? checkingBalance : savingsBalance
     const accountName = accountType === "checking" ? "Checking" : "Savings"
-    
+
     const csvContent = `Account Type,Balance,Date\n${accountName},$${balance.toFixed(2)},${new Date().toLocaleDateString()}\n\nTransactions\nName,Date,Amount,Type\n`
-    
-    const relevantTransactions = transactions.filter(t => 
-      (accountType === "checking" && t.type !== "credit") || 
+
+    const relevantTransactions = transactions.filter(t =>
+      (accountType === "checking" && t.type !== "credit") ||
       (accountType === "savings" && t.type === "credit")
     )
-    
-    const transactionsCsv = relevantTransactions.map(t => 
+
+    const transactionsCsv = relevantTransactions.map(t =>
       `${t.name},${t.date},$${t.amount.toFixed(2)},${t.type}`
     ).join("\n")
-    
+
     const fullCsv = csvContent + transactionsCsv
-    
+
     const blob = new Blob([fullCsv], { type: "text/csv" })
     const url = window.URL.createObjectURL(blob)
     const a = document.createElement("a")
@@ -171,7 +172,7 @@ export default function DashboardPage() {
     a.download = `${accountName.toLowerCase()}-account-${new Date().toISOString().split("T")[0]}.csv`
     a.click()
     window.URL.revokeObjectURL(url)
-    
+
     toast({
       variant: "success",
       title: "Export Successful",
@@ -217,19 +218,19 @@ export default function DashboardPage() {
   const filteredTransactions = useMemo(() => {
     // Combine new transactions with defaults
     let all = [...transactions, ...defaultTransactions]
-    
+
     // Apply filters
     if (filterType !== "all") {
       all = all.filter(t => t.type === filterType)
     }
-    
+
     if (searchQuery) {
-      all = all.filter(t => 
+      all = all.filter(t =>
         t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         t.date.toLowerCase().includes(searchQuery.toLowerCase())
       )
     }
-    
+
     // Limit to 5 most recent
     return all.slice(0, 5)
   }, [transactions, filterType, searchQuery])
@@ -261,8 +262,8 @@ export default function DashboardPage() {
             <p className="text-muted-foreground mt-1">Here's your financial overview</p>
           </div>
           <div className="flex items-center space-x-3">
-            <Button 
-              className="bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white shadow-lg hover:shadow-xl transition-all duration-300" 
+            <Button
+              className="bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white shadow-lg hover:shadow-xl transition-all duration-300"
               onClick={() => setAddMoneyOpen(true)}
             >
               <Plus className="mr-2 h-4 w-4" />
@@ -270,7 +271,7 @@ export default function DashboardPage() {
             </Button>
           </div>
         </div>
-        
+
         {/* Total Balance Card */}
         <Card className="border-0 shadow-xl bg-gradient-to-br from-[#1B365D] to-[#2C5282] text-white card-hover">
           <CardContent className="pt-6">
@@ -307,7 +308,7 @@ export default function DashboardPage() {
               Notifications
             </TabsTrigger>
           </TabsList>
-          
+
           <TabsContent value="overview" className="space-y-6">
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               <Card className="border-slate-200 shadow-lg card-hover">
@@ -332,9 +333,9 @@ export default function DashboardPage() {
                         <Send className="mr-2 h-3 w-3" />
                         Send
                       </Button>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
+                      <Button
+                        variant="outline"
+                        size="sm"
                         className="flex-1 border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D] transition-colors"
                         onClick={() => handleExport("checking")}
                       >
@@ -345,7 +346,7 @@ export default function DashboardPage() {
                   </div>
                 </CardContent>
               </Card>
-              
+
               <Card className="border-slate-200 shadow-lg card-hover">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
                   <CardTitle className="text-base font-semibold text-[#1B365D]">Savings Account</CardTitle>
@@ -368,9 +369,9 @@ export default function DashboardPage() {
                         <Send className="mr-2 h-3 w-3" />
                         Send
                       </Button>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
+                      <Button
+                        variant="outline"
+                        size="sm"
                         className="flex-1 border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D] transition-colors"
                         onClick={() => handleExport("savings")}
                       >
@@ -381,7 +382,7 @@ export default function DashboardPage() {
                   </div>
                 </CardContent>
               </Card>
-              
+
               <Card className="border-slate-200 shadow-lg card-hover">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
                   <CardTitle className="text-base font-semibold text-[#1B365D]">Virtual Cards</CardTitle>
@@ -404,7 +405,7 @@ export default function DashboardPage() {
                 </CardContent>
               </Card>
             </div>
-            
+
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
               <Card className="col-span-4 border-slate-200 shadow-lg">
                 <CardHeader>
@@ -415,7 +416,7 @@ export default function DashboardPage() {
                   <Overview />
                 </CardContent>
               </Card>
-              
+
               <Card className="col-span-3 border-slate-200 shadow-lg">
                 <CardHeader>
                   <div className="flex items-center justify-between mb-4">
@@ -424,17 +425,17 @@ export default function DashboardPage() {
                       <CardDescription className="mt-1">You made {transactions.length + 14} transactions this month.</CardDescription>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Button 
-                        variant="outline" 
-                        size="icon" 
+                      <Button
+                        variant="outline"
+                        size="icon"
                         className="border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D]"
                         onClick={() => setShowFilter(!showFilter)}
                       >
                         <Filter className="h-4 w-4" />
                       </Button>
-                      <Button 
-                        variant="outline" 
-                        size="icon" 
+                      <Button
+                        variant="outline"
+                        size="icon"
                         className="border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D]"
                       >
                         <Search className="h-4 w-4" />
@@ -475,7 +476,7 @@ export default function DashboardPage() {
               </Card>
             </div>
           </TabsContent>
-          
+
           <TabsContent value="analytics" className="space-y-6">
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               <Card className="border-slate-200 shadow-lg card-hover">
@@ -509,7 +510,7 @@ export default function DashboardPage() {
                   <p className="text-xs text-muted-foreground mt-4">18.3% decrease from last month</p>
                 </CardContent>
               </Card>
-              
+
               <Card className="border-slate-200 shadow-lg card-hover">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-[#1B365D]">
@@ -537,7 +538,7 @@ export default function DashboardPage() {
                   </div>
                 </CardContent>
               </Card>
-              
+
               <Card className="border-slate-200 shadow-lg card-hover">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-[#1B365D]">
@@ -565,7 +566,7 @@ export default function DashboardPage() {
                 </CardContent>
               </Card>
             </div>
-            
+
             <Card className="border-slate-200 shadow-lg">
               <CardHeader>
                 <CardTitle className="text-[#1B365D]">Detailed Analytics</CardTitle>
@@ -576,14 +577,14 @@ export default function DashboardPage() {
                   <div className="p-4 bg-gradient-to-r from-blue-50 to-slate-50 rounded-lg border border-slate-200">
                     <h4 className="font-semibold text-[#1B365D] mb-2">Cash Flow Analysis</h4>
                     <p className="text-sm text-muted-foreground">
-                      Your account shows positive cash flow with consistent growth. The average monthly 
+                      Your account shows positive cash flow with consistent growth. The average monthly
                       transaction volume has increased by 15% compared to the previous quarter.
                     </p>
                   </div>
                   <div className="p-4 bg-gradient-to-r from-emerald-50 to-slate-50 rounded-lg border border-slate-200">
                     <h4 className="font-semibold text-[#1B365D] mb-2">Investment Opportunities</h4>
                     <p className="text-sm text-muted-foreground">
-                      Based on your spending patterns, we recommend exploring our premium investment 
+                      Based on your spending patterns, we recommend exploring our premium investment
                       products to maximize your returns and diversify your portfolio.
                     </p>
                   </div>
@@ -591,7 +592,7 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
           </TabsContent>
-          
+
           <TabsContent value="reports" className="space-y-6">
             <Card className="border-slate-200 shadow-lg">
               <CardHeader>
@@ -621,7 +622,7 @@ export default function DashboardPage() {
                         amount: Math.random() * 1000,
                         type: Math.random() > 0.5 ? "credit" : "debit"
                       }))]
-                      const csv = "Name,Date,Amount,Type\n" + allTransactions.map(t => 
+                      const csv = "Name,Date,Amount,Type\n" + allTransactions.map(t =>
                         `${t.name},${t.date},$${t.amount.toFixed(2)},${t.type}`
                       ).join("\n")
                       const blob = new Blob([csv], { type: "text/csv" })
@@ -661,7 +662,7 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
           </TabsContent>
-          
+
           <TabsContent value="notifications" className="space-y-6">
             <Card className="border-slate-200 shadow-lg">
               <CardHeader>
@@ -686,10 +687,9 @@ export default function DashboardPage() {
                           <p className="text-sm text-muted-foreground">{notification.message}</p>
                           <p className="text-xs text-muted-foreground mt-2">{notification.time}</p>
                         </div>
-                        <div className={`h-2 w-2 rounded-full ml-4 ${
-                          notification.type === "alert" ? "bg-red-500" :
+                        <div className={`h-2 w-2 rounded-full ml-4 ${notification.type === "alert" ? "bg-red-500" :
                           notification.type === "success" ? "bg-emerald-500" : "bg-blue-500"
-                        }`}></div>
+                          }`}></div>
                       </div>
                     </div>
                   ))}
@@ -706,10 +706,10 @@ export default function DashboardPage() {
       </div>
       <AddMoneyDialog open={addMoneyOpen} onOpenChange={setAddMoneyOpen} onSuccess={handleAddMoneySuccess} />
       <NewCardDialog open={newCardOpen} onOpenChange={setNewCardOpen} onSuccess={handleNewCardSuccess} />
-      <SendMoneyDialog 
-        open={sendMoneyOpen} 
-        onOpenChange={setSendMoneyOpen} 
-        onSuccess={(amount, recipient, fromAccount, toAccount) => handleSendMoneySuccess(amount, recipient, fromAccount, toAccount)} 
+      <SendMoneyDialog
+        open={sendMoneyOpen}
+        onOpenChange={setSendMoneyOpen}
+        onSuccess={(amount, recipient, fromAccount, toAccount) => handleSendMoneySuccess(amount, recipient, fromAccount, toAccount)}
       />
       <Toaster />
     </div>
