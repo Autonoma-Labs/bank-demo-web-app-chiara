@@ -56,7 +56,7 @@ export default function DashboardPage() {
     toast({
       variant: "success",
       title: "Money Added Successfully",
-      description: `$${amount} has been added to your account. The funds are now available in your checking account.`,
+      description: `$${amount} has been added to your checking account. The funds are now available in your checking account.`,
     })
   }
 
