@@ -42,7 +42,7 @@ export function AddMoneyDialog({ open, onOpenChange, onSuccess }: AddMoneyDialog
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle className="text-[#1B365D]">Add Money</DialogTitle>
+          <DialogTitle className="text-[#1B365D]">Add Funds</DialogTitle>
           <DialogDescription>Transfer funds to your J.P. Morgan account</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
@@ -89,8 +89,8 @@ export function AddMoneyDialog({ open, onOpenChange, onSuccess }: AddMoneyDialog
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white shadow-md" disabled={loading}>
-              {loading ? "Processing..." : "Add Money"}
+            <Button type="submit" className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white shadow-md rounded-full" disabled={loading}>
+              {loading ? "Processing..." : "Add Funds"}
             </Button>
           </DialogFooter>
         </form>

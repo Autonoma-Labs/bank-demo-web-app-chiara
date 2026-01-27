@@ -263,11 +263,11 @@ export default function DashboardPage() {
           </div>
           <div className="flex items-center space-x-3">
             <Button
-              className="bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white shadow-lg hover:shadow-xl transition-all duration-300"
+              className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white shadow-lg hover:shadow-xl transition-all duration-300 rounded-full"
               onClick={() => setAddMoneyOpen(true)}
             >
               <Plus className="mr-2 h-4 w-4" />
-              Add Money
+              Add Funds
             </Button>
           </div>
         </div>
