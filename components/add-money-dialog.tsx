@@ -20,12 +20,13 @@ import { BanknoteIcon as Bank, CreditCard } from "lucide-react"
 interface AddMoneyDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onSuccess: (amount: string) => void
+  onSuccess: (amount: string, description: string) => void
 }
 
 export function AddMoneyDialog({ open, onOpenChange, onSuccess }: AddMoneyDialogProps) {
   const [method, setMethod] = useState("ach")
   const [amount, setAmount] = useState("")
+  const [description, setDescription] = useState("")
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -34,7 +35,7 @@ export function AddMoneyDialog({ open, onOpenChange, onSuccess }: AddMoneyDialog
     // Simulate API call
     setTimeout(() => {
       setLoading(false)
-      onSuccess(amount)
+      onSuccess(amount, description)
     }, 1500)
   }
 
@@ -60,6 +61,16 @@ export function AddMoneyDialog({ open, onOpenChange, onSuccess }: AddMoneyDialog
                   required
                 />
               </div>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="description">Description</Label>
+              <Input
+                id="description"
+                placeholder="Reason for adding funds"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                required
+              />
             </div>
             <div className="grid gap-2">
               <Label>Transfer Method</Label>

@@ -37,7 +37,7 @@ export default function DashboardPage() {
 
   const { toast } = useToast()
 
-  const handleAddMoneySuccess = (amount: string) => {
+  const handleAddMoneySuccess = (amount: string, description: string) => {
     setAddMoneyOpen(false)
     const amountNum = Number.parseFloat(amount)
 
@@ -49,7 +49,7 @@ export default function DashboardPage() {
 
     // Add to transactions
     const newTransaction = {
-      name: "Deposit",
+      name: description || "Deposit",
       date:
         new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) +
         " at " +
@@ -63,7 +63,7 @@ export default function DashboardPage() {
     toast({
       variant: "success",
       title: "Money Added Successfully",
-      description: `$${amount} has been added to your account. The funds are now available in your checking account.`,
+      description: `$${amount} has been added to your account for: ${description}. The funds are now available in your checking account.`,
       duration: 50000,
     })
   }
