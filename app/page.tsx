@@ -1,7 +1,7 @@
 "use client"
 
 import { DollarSign, CreditCard, Send, Plus, ArrowUpRight, Download, Filter, Search, TrendingUp, FileText, Bell, LineChart, PieChart, BarChart3 } from "lucide-react"
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -23,12 +23,38 @@ export default function DashboardPage() {
   const [newCardOpen, setNewCardOpen] = useState(false)
   const [sendMoneyOpen, setSendMoneyOpen] = useState(false)
 
-  // Add state for account balances and card count
-  const [checkingBalance, setCheckingBalance] = useState(24231.89)
-  const [savingsBalance, setSavingsBalance] = useState(85124.42)
-  const [activeCards, setActiveCards] = useState(3)
-  const [pendingCards, setPendingCards] = useState(1)
+  // Account balances and card counts — seeded from the Neon DB on mount.
+  const [checkingBalance, setCheckingBalance] = useState(0)
+  const [savingsBalance, setSavingsBalance] = useState(0)
+  const [activeCards, setActiveCards] = useState(0)
+  const [pendingCards, setPendingCards] = useState(0)
   const [transactions, setTransactions] = useState<any[]>([])
+
+  // Data loaded from the database.
+  const [seedTransactions, setSeedTransactions] = useState<any[]>([])
+  const [user, setUser] = useState<{ name: string; email: string; initials: string }>()
+
+  // Load the signed-in user's data from the database.
+  useEffect(() => {
+    let active = true
+    fetch("/api/dashboard")
+      .then((res) => (res.ok ? res.json() : Promise.reject(res)))
+      .then((data) => {
+        if (!active) return
+        setCheckingBalance(data.checkingBalance)
+        setSavingsBalance(data.savingsBalance)
+        setActiveCards(data.activeCards)
+        setPendingCards(data.pendingCards)
+        setSeedTransactions(data.transactions)
+        setUser(data.user)
+      })
+      .catch(() => {
+        /* middleware redirects unauthenticated users to /login */
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   // Filter and search states
   const [searchQuery, setSearchQuery] = useState("")
@@ -180,44 +206,10 @@ export default function DashboardPage() {
     })
   }
 
-  // Default transactions for display
-  const defaultTransactions = [
-    {
-      name: "AWS Cloud Services",
-      date: "Apr 24, 2023 at 1:30 PM",
-      amount: 350,
-      type: "debit" as const,
-    },
-    {
-      name: "GitHub Pro",
-      date: "Apr 22, 2023 at 11:45 AM",
-      amount: 12,
-      type: "debit" as const,
-    },
-    {
-      name: "Investor Deposit",
-      date: "Apr 20, 2023 at 9:00 AM",
-      amount: 50000,
-      type: "credit" as const,
-    },
-    {
-      name: "Stripe Payment",
-      date: "Apr 18, 2023 at 3:15 PM",
-      amount: 2500,
-      type: "credit" as const,
-    },
-    {
-      name: "Google Suite",
-      date: "Apr 15, 2023 at 10:30 AM",
-      amount: 75,
-      type: "debit" as const,
-    },
-  ]
-
   // Filtered transactions
   const filteredTransactions = useMemo(() => {
-    // Combine new transactions with defaults
-    let all = [...transactions, ...defaultTransactions]
+    // Combine client-added transactions with the ones loaded from the DB
+    let all = [...transactions, ...seedTransactions]
 
     // Apply filters
     if (filterType !== "all") {
@@ -233,7 +225,7 @@ export default function DashboardPage() {
 
     // Limit to 5 most recent
     return all.slice(0, 5)
-  }, [transactions, filterType, searchQuery])
+  }, [transactions, seedTransactions, filterType, searchQuery])
 
   // Format currency values
   const formatCurrency = (value: number) => {
@@ -251,7 +243,7 @@ export default function DashboardPage() {
         <div className="flex h-20 items-center px-6 lg:px-8">
           <MainNav className="mx-0" />
           <div className="ml-auto flex items-center space-x-4">
-            <UserNav />
+            <UserNav name={user?.name} email={user?.email} initials={user?.initials} />
           </div>
         </div>
       </div>

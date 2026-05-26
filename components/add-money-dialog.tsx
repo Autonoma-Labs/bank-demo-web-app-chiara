@@ -44,7 +44,7 @@ export function AddMoneyDialog({ open, onOpenChange, onSuccess }: AddMoneyDialog
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle className="text-[#1B365D]">Add Funds</DialogTitle>
-          <DialogDescription>Transfer funds to your J.P. Morgan account</DialogDescription>
+          <DialogDescription>Transfer funds to your Autonoma Bank account</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4 py-4">
