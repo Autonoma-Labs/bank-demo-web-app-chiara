@@ -44,12 +44,18 @@ export async function GET() {
       savingsBalance,
       activeCards,
       pendingCards,
-      transactions: transactions.map((t) => ({
-        name: t.name as string,
-        date: format(new Date(t.occurred_at as string), "MMM d, yyyy 'at' h:mm a"),
-        amount: Number(t.amount),
-        type: t.type as "credit" | "debit" | "transfer",
-      })),
+      transactions: transactions.map((t) => {
+        // Format using the stored UTC wall-clock time, independent of the
+        // server's local timezone (so Vercel's UTC and local dev agree).
+        const d = new Date(t.occurred_at as string)
+        const utc = new Date(d.getTime() + d.getTimezoneOffset() * 60000)
+        return {
+          name: t.name as string,
+          date: format(utc, "MMM d, yyyy 'at' h:mm a"),
+          amount: Number(t.amount),
+          type: t.type as "credit" | "debit" | "transfer",
+        }
+      }),
     })
   } catch (err) {
     console.error("dashboard fetch failed:", err)
