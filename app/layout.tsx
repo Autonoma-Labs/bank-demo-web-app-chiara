@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'J.P. Morgan | Private Banking',
-  description: 'J.P. Morgan Private Banking - Manage your accounts, investments, and financial services',
+  title: 'Autonoma Bank | Private Banking',
+  description: 'Autonoma Bank Private Banking - Manage your accounts, investments, and financial services',
   generator: 'Next.js',
   icons: {
     icon: '/bank.png',
