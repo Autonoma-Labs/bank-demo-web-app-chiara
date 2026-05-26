@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@autonoma-ai/sdk':
+        specifier: ^0.2.5
+        version: 0.2.5(zod@3.25.61)
+      '@autonoma-ai/server-web':
+        specifier: ^0.2.5
+        version: 0.2.5(zod@3.25.61)
       '@hookform/resolvers':
         specifier: ^3.9.1
         version: 3.10.0(react-hook-form@7.57.0(react@19.1.0))
@@ -198,6 +204,14 @@ packages:
   '@alloc/quick-lru@5.2.0':
     resolution: {integrity: sha512-UrcABB+4bUrFABwbluTIBErXwvbsU/V7TZWfmbgJfbkwiBuziS9gxdODUyuiecfdGQ85jglMW6juS3+z5TsKLw==}
     engines: {node: '>=10'}
+
+  '@autonoma-ai/sdk@0.2.5':
+    resolution: {integrity: sha512-gP/T0L/1q1gatV7Z/j4kqaZB7ZGU2o0RPw7c8fnMQtnJwog7qW2dkuTDudnuYKbXIwtGciOcYyxdV7w5pl+eYQ==}
+    peerDependencies:
+      zod: ^3.23.0 || ^4.0.0
+
+  '@autonoma-ai/server-web@0.2.5':
+    resolution: {integrity: sha512-MYRZfPZs/ZQz8nfPYywBQE76ax+A8fVyWoTj12cDHp2nG9Udnv4ckgmmqn+robo/2mMHHHQH26V8UcSQiLKO9w==}
 
   '@babel/runtime@7.27.6':
     resolution: {integrity: sha512-vbavdySgbTTrmFE+EsiqUTzlOr5bzlnJtUv9PynGCAKvfQqjIXbvFdumPM/GxMDfyuGMJaJAU6TO4zc1Jf1i8Q==}
@@ -2189,6 +2203,16 @@ packages:
 snapshots:
 
   '@alloc/quick-lru@5.2.0': {}
+
+  '@autonoma-ai/sdk@0.2.5(zod@3.25.61)':
+    dependencies:
+      zod: 3.25.61
+
+  '@autonoma-ai/server-web@0.2.5(zod@3.25.61)':
+    dependencies:
+      '@autonoma-ai/sdk': 0.2.5(zod@3.25.61)
+    transitivePeerDependencies:
+      - zod
 
   '@babel/runtime@7.27.6': {}
 
