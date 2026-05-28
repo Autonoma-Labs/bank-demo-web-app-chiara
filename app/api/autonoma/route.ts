@@ -204,6 +204,11 @@ const config: HandlerConfig = {
     };
   },
   sdk: { server: "web" },
+  // This is a demo app — the factories are simulated no-ops and never
+  // write to the real Neon DB, so it's safe to run the env-factory
+  // endpoint in production. The SDK would otherwise refuse to handle
+  // any action when NODE_ENV === "production".
+  allowProduction: true,
 };
 
 /** Collect every `_alias` declared by an entity in the create payload. */
