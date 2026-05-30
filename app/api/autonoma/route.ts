@@ -24,7 +24,9 @@ export const dynamic = "force-dynamic";
 const accountFactory = defineFactory({
   inputSchema: z.object({
     name: z.string().optional(),
-    type: z.enum(["Checking", "Savings"]).optional(),
+    // Free-form: the test-data generator uses domain labels that won't
+    // always match a fixed enum, and this no-op factory only echoes them.
+    type: z.string().optional(),
     balance: z.number().optional(),
   }),
   create: async (input) => {
@@ -72,7 +74,7 @@ const notificationFactory = defineFactory({
     title: z.string().optional(),
     message: z.string().optional(),
     time: z.string().optional(),
-    type: z.enum(["alert", "success", "info"]).optional(),
+    type: z.string().optional(),
   }),
   create: async (input) => {
     console.log(`Creating ${input.type} notification: ${input.title}`);
@@ -92,7 +94,7 @@ const notificationFactory = defineFactory({
 const cardFactory = defineFactory({
   inputSchema: z.object({
     name: z.string().optional(),
-    type: z.enum(["Virtual", "Physical"]).optional(),
+    type: z.string().optional(),
     spend_limit: z.number().optional(),
     // "acc_1" for Checking, "acc_2" for Savings.
     linked_account_id: z.string().optional(),
@@ -126,7 +128,7 @@ const cardFactory = defineFactory({
 const reportFactory = defineFactory({
   inputSchema: z.object({
     name: z.string().optional(),
-    format: z.enum(["CSV", "PDF"]).optional(),
+    format: z.string().optional(),
     // Maps to "checking" | "savings" in the current UI logic.
     account_id: z.string().optional(),
     created_at: z.string().optional(),
@@ -160,7 +162,7 @@ const transactionFactory = defineFactory({
     description: z.string().optional(),
     category: z.string().optional(),
     amount: z.number().optional(),
-    type: z.enum(["Credit", "Debit", "Transfer"]).optional(),
+    type: z.string().optional(),
     account_id: z.string().optional(),
     date: z.string().optional(),
     status: z.string().optional(),
