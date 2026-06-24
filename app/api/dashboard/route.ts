@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { cookies } from "next/headers"
 import { format } from "date-fns"
 
-import { getSql } from "@/lib/db"
+import { prisma } from "@/lib/prisma"
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth"
 
 export const runtime = "nodejs"
@@ -17,18 +17,28 @@ export async function GET() {
   }
 
   try {
-    const sql = getSql()
     const userId = session.userId
 
-    const [users, accounts, cards, transactions] = await Promise.all([
-      sql`SELECT id, email, name, avatar_initials FROM users WHERE id = ${userId} LIMIT 1`,
-      sql`SELECT type, balance FROM accounts WHERE user_id = ${userId}`,
-      sql`SELECT type, status FROM cards WHERE user_id = ${userId}`,
-      sql`SELECT name, occurred_at, amount, type FROM transactions
-          WHERE user_id = ${userId} ORDER BY occurred_at DESC`,
+    const [user, accounts, cards, transactions] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { email: true, name: true, avatarInitials: true },
+      }),
+      prisma.account.findMany({
+        where: { userId },
+        select: { type: true, balance: true },
+      }),
+      prisma.card.findMany({
+        where: { userId },
+        select: { type: true, status: true },
+      }),
+      prisma.transaction.findMany({
+        where: { userId },
+        select: { name: true, occurredAt: true, amount: true, type: true },
+        orderBy: { occurredAt: "desc" },
+      }),
     ])
 
-    const user = users[0]
     const checkingBalance = Number(accounts.find((a) => a.type === "checking")?.balance ?? 0)
     const savingsBalance = Number(accounts.find((a) => a.type === "savings")?.balance ?? 0)
     const activeCards = cards.filter((c) => c.status === "active").length
@@ -38,7 +48,7 @@ export async function GET() {
       user: {
         name: user?.name ?? session.name,
         email: user?.email ?? session.email,
-        initials: user?.avatar_initials ?? "AB",
+        initials: user?.avatarInitials ?? "AB",
       },
       checkingBalance,
       savingsBalance,
@@ -47,10 +57,10 @@ export async function GET() {
       transactions: transactions.map((t) => {
         // Format using the stored UTC wall-clock time, independent of the
         // server's local timezone (so Vercel's UTC and local dev agree).
-        const d = new Date(t.occurred_at as string)
+        const d = t.occurredAt
         const utc = new Date(d.getTime() + d.getTimezoneOffset() * 60000)
         return {
-          name: t.name as string,
+          name: t.name,
           date: format(utc, "MMM d, yyyy 'at' h:mm a"),
           amount: Number(t.amount),
           type: t.type as "credit" | "debit" | "transfer",

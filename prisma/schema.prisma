@@ -1,0 +1,65 @@
+// Prisma schema for the bank demo.
+//
+// Neon is used purely as the Postgres database; Prisma is the data-access
+// layer (no more direct @neondatabase/serverless driver). The connection
+// string lives in DATABASE_URL (see .env.example).
+//
+// Models map to the snake_case tables/columns the app already uses, so the
+// existing Neon database stays compatible.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             Int           @id @default(autoincrement())
+  email          String        @unique
+  passwordHash   String        @map("password_hash")
+  name           String
+  avatarInitials String        @default("") @map("avatar_initials")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  accounts       Account[]
+  cards          Card[]
+  transactions   Transaction[]
+
+  @@map("users")
+}
+
+model Account {
+  id      Int     @id @default(autoincrement())
+  userId  Int     @map("user_id")
+  type    String // 'checking' | 'savings'
+  balance Decimal @default(0) @db.Decimal(14, 2)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type])
+  @@map("accounts")
+}
+
+model Card {
+  id     Int    @id @default(autoincrement())
+  userId Int    @map("user_id")
+  name   String
+  type   String // 'Virtual' | 'Physical'
+  status String // 'active' | 'pending'
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("cards")
+}
+
+model Transaction {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  name       String
+  occurredAt DateTime @map("occurred_at") @db.Timestamptz(6)
+  amount     Decimal  @db.Decimal(14, 2)
+  type       String // 'credit' | 'debit' | 'transfer'
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("transactions")
+}

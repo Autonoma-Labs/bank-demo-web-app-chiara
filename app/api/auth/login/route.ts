@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { cookies } from "next/headers"
 import bcrypt from "bcryptjs"
 
-import { getSql } from "@/lib/db"
+import { prisma } from "@/lib/prisma"
 import { createSessionToken, SESSION_COOKIE, SESSION_COOKIE_OPTIONS } from "@/lib/auth"
 
 export const runtime = "nodejs"
@@ -24,19 +24,18 @@ export async function POST(request: Request) {
   }
 
   try {
-    const sql = getSql()
-    const rows = await sql`
-      SELECT id, email, name, password_hash FROM users WHERE email = ${email} LIMIT 1
-    `
-    const user = rows[0]
-    if (!user || !(await bcrypt.compare(password, user.password_hash as string))) {
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, email: true, name: true, passwordHash: true },
+    })
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
       return NextResponse.json({ error: "Invalid email or password" }, { status: 401 })
     }
 
     const token = await createSessionToken({
-      userId: user.id as number,
-      email: user.email as string,
-      name: user.name as string,
+      userId: user.id,
+      email: user.email,
+      name: user.name,
     })
 
     const cookieStore = await cookies()

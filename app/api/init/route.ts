@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import bcrypt from "bcryptjs"
 
-import { getSql } from "@/lib/db"
+import { prisma } from "@/lib/prisma"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -11,96 +11,70 @@ const DEMO_EMAIL = "demo@autonoma.app"
 const DEMO_PASSWORD = process.env.SEED_PASSWORD ?? "autonoma123"
 
 /**
- * Creates the schema (if needed) and seeds the demo data. Idempotent: it can
- * be hit repeatedly without duplicating rows.
+ * Seeds the demo data. Idempotent: it can be hit repeatedly without
+ * duplicating rows.
+ *
+ * The schema itself is managed by Prisma migrations (`prisma migrate deploy`,
+ * run from the `build` script). This endpoint only populates demo data.
  *
  * Run once after deploy:  curl -X POST https://<your-app>/api/init
  * Locally:                curl -X POST http://localhost:3000/api/init
  *
  * If SEED_SECRET is set, the request must include ?secret=<SEED_SECRET>.
  */
-async function initAndSeed() {
-  const sql = getSql()
-
-  await sql`
-    CREATE TABLE IF NOT EXISTS users (
-      id SERIAL PRIMARY KEY,
-      email TEXT UNIQUE NOT NULL,
-      password_hash TEXT NOT NULL,
-      name TEXT NOT NULL,
-      avatar_initials TEXT NOT NULL DEFAULT '',
-      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    )
-  `
-  await sql`
-    CREATE TABLE IF NOT EXISTS accounts (
-      id SERIAL PRIMARY KEY,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      type TEXT NOT NULL CHECK (type IN ('checking','savings')),
-      balance NUMERIC(14,2) NOT NULL DEFAULT 0,
-      UNIQUE (user_id, type)
-    )
-  `
-  await sql`
-    CREATE TABLE IF NOT EXISTS cards (
-      id SERIAL PRIMARY KEY,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      name TEXT NOT NULL,
-      type TEXT NOT NULL CHECK (type IN ('Virtual','Physical')),
-      status TEXT NOT NULL CHECK (status IN ('active','pending'))
-    )
-  `
-  await sql`
-    CREATE TABLE IF NOT EXISTS transactions (
-      id SERIAL PRIMARY KEY,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      name TEXT NOT NULL,
-      occurred_at TIMESTAMPTZ NOT NULL,
-      amount NUMERIC(14,2) NOT NULL,
-      type TEXT NOT NULL CHECK (type IN ('credit','debit','transfer'))
-    )
-  `
-
-  // Seed demo user
+async function seed() {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10)
-  const users = await sql`
-    INSERT INTO users (email, password_hash, name, avatar_initials)
-    VALUES (${DEMO_EMAIL}, ${passwordHash}, 'Autonoma Private', 'AB')
-    ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash
-    RETURNING id
-  `
-  const userId = users[0].id as number
 
-  // Seed accounts (idempotent on user_id+type)
-  await sql`
-    INSERT INTO accounts (user_id, type, balance) VALUES
-      (${userId}, 'checking', 24231.89),
-      (${userId}, 'savings', 85124.42)
-    ON CONFLICT (user_id, type) DO NOTHING
-  `
+  // Seed demo user (upsert keeps the password in sync on re-runs).
+  const user = await prisma.user.upsert({
+    where: { email: DEMO_EMAIL },
+    update: { passwordHash },
+    create: {
+      email: DEMO_EMAIL,
+      passwordHash,
+      name: "Autonoma Private",
+      avatarInitials: "AB",
+    },
+    select: { id: true },
+  })
+  const userId = user.id
 
-  // Seed cards and transactions only if none exist yet for this user
-  const existingCards = await sql`SELECT count(*)::int AS n FROM cards WHERE user_id = ${userId}`
-  if (existingCards[0].n === 0) {
-    await sql`
-      INSERT INTO cards (user_id, name, type, status) VALUES
-        (${userId}, 'Operations Virtual', 'Virtual', 'active'),
-        (${userId}, 'Marketing Virtual', 'Virtual', 'active'),
-        (${userId}, 'Travel Virtual', 'Virtual', 'active'),
-        (${userId}, 'Executive Physical', 'Physical', 'pending')
-    `
+  // Seed accounts (idempotent on the userId+type unique constraint).
+  await Promise.all(
+    [
+      { type: "checking", balance: 24231.89 },
+      { type: "savings", balance: 85124.42 },
+    ].map((a) =>
+      prisma.account.upsert({
+        where: { userId_type: { userId, type: a.type } },
+        update: {},
+        create: { userId, type: a.type, balance: a.balance },
+      }),
+    ),
+  )
+
+  // Seed cards and transactions only if none exist yet for this user.
+  if ((await prisma.card.count({ where: { userId } })) === 0) {
+    await prisma.card.createMany({
+      data: [
+        { userId, name: "Operations Virtual", type: "Virtual", status: "active" },
+        { userId, name: "Marketing Virtual", type: "Virtual", status: "active" },
+        { userId, name: "Travel Virtual", type: "Virtual", status: "active" },
+        { userId, name: "Executive Physical", type: "Physical", status: "pending" },
+      ],
+    })
   }
 
-  const existingTx = await sql`SELECT count(*)::int AS n FROM transactions WHERE user_id = ${userId}`
-  if (existingTx[0].n === 0) {
-    await sql`
-      INSERT INTO transactions (user_id, name, occurred_at, amount, type) VALUES
-        (${userId}, 'AWS Cloud Services', '2023-04-24 13:30:00+00', 350, 'debit'),
-        (${userId}, 'GitHub Pro',          '2023-04-22 11:45:00+00', 12, 'debit'),
-        (${userId}, 'Investor Deposit',    '2023-04-20 09:00:00+00', 50000, 'credit'),
-        (${userId}, 'Stripe Payment',      '2023-04-18 15:15:00+00', 2500, 'credit'),
-        (${userId}, 'Google Suite',        '2023-04-15 10:30:00+00', 75, 'debit')
-    `
+  if ((await prisma.transaction.count({ where: { userId } })) === 0) {
+    await prisma.transaction.createMany({
+      data: [
+        { userId, name: "AWS Cloud Services", occurredAt: new Date("2023-04-24T13:30:00Z"), amount: 350, type: "debit" },
+        { userId, name: "GitHub Pro", occurredAt: new Date("2023-04-22T11:45:00Z"), amount: 12, type: "debit" },
+        { userId, name: "Investor Deposit", occurredAt: new Date("2023-04-20T09:00:00Z"), amount: 50000, type: "credit" },
+        { userId, name: "Stripe Payment", occurredAt: new Date("2023-04-18T15:15:00Z"), amount: 2500, type: "credit" },
+        { userId, name: "Google Suite", occurredAt: new Date("2023-04-15T10:30:00Z"), amount: 75, type: "debit" },
+      ],
+    })
   }
 
   return { userId, email: DEMO_EMAIL }
@@ -115,10 +89,10 @@ async function handle(request: Request) {
     }
   }
   try {
-    const result = await initAndSeed()
+    const result = await seed()
     return NextResponse.json({
       ok: true,
-      message: "Schema created and demo data seeded.",
+      message: "Demo data seeded.",
       login: { email: result.email, password: DEMO_PASSWORD },
     })
   } catch (err) {
