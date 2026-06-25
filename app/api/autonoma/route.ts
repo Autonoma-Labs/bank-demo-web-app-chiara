@@ -89,7 +89,10 @@ const notificationFactory = defineFactory({
  * Card factory.
  *
  * Mirrors `handleNewCardSuccess` in `app/page.tsx`: Virtual cards are
- * issued "Active", Physical cards start as "Pending Approval".
+ * issued "Active", Physical cards start as "Pending Approval". The
+ * expiration date is optional — an omitted value means the card never
+ * expires, matching the dialog's "Leave blank for a card that never
+ * expires." behavior.
  */
 const cardFactory = defineFactory({
   inputSchema: z.object({
@@ -99,10 +102,13 @@ const cardFactory = defineFactory({
     // "acc_1" for Checking, "acc_2" for Savings.
     linked_account_id: z.string().optional(),
     status: z.string().optional(),
+    // Optional ISO date ("YYYY-MM-DD"); omitted means the card never expires.
+    expiration_date: z.string().optional(),
   }),
   create: async (input) => {
     console.log(
-      `Creating ${input.type} card: ${input.name} linked to ${input.linked_account_id}`,
+      `Creating ${input.type} card: ${input.name} linked to ${input.linked_account_id}` +
+        ` (expires ${input.expiration_date ?? "never"})`,
     );
     return {
       ...input,
@@ -110,6 +116,9 @@ const cardFactory = defineFactory({
       status:
         input.status ??
         (input.type === "Virtual" ? "Active" : "Pending Approval"),
+      // Normalize a missing date to null so the record always carries the
+      // field — null reads as "never expires" downstream.
+      expiration_date: input.expiration_date ?? null,
     };
   },
   teardown: async (record) => {
