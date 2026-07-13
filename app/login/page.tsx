@@ -42,15 +42,15 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50 p-4">
-      <Card className="w-full max-w-md border-slate-200 shadow-xl">
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-md border-border shadow-xl">
         <CardHeader className="space-y-4 text-center">
           <div className="flex items-center justify-center gap-3">
             <AutonomaLogo className="h-10 w-10 text-xl" />
-            <span className="text-xl font-bold text-[#1B365D]">Autonoma Bank</span>
+            <span className="text-xl font-bold text-foreground">Autonoma Bank</span>
           </div>
           <div>
-            <CardTitle className="text-2xl text-[#1B365D]">Welcome back</CardTitle>
+            <CardTitle className="text-2xl text-foreground">Welcome back</CardTitle>
             <CardDescription>Sign in to access your accounts</CardDescription>
           </div>
         </CardHeader>
@@ -80,16 +80,16 @@ export default function LoginPage() {
                 required
               />
             </div>
-            {error && <p className="text-sm font-medium text-red-600">{error}</p>}
+            {error && <p className="text-sm font-medium text-destructive">{error}</p>}
             <Button
               type="submit"
-              className="w-full bg-gradient-to-r from-[#1B365D] to-[#2C5282] text-white shadow-md hover:from-[#2C5282] hover:to-[#3d6ba0]"
+              className="w-full bg-primary text-primary-foreground shadow-md hover:bg-primary/90"
               disabled={loading}
             >
               {loading ? "Signing in..." : "Sign in"}
             </Button>
           </form>
-          <p className="mt-6 rounded-lg bg-slate-50 p-3 text-center text-xs text-muted-foreground">
+          <p className="mt-6 rounded-lg bg-secondary p-3 text-center text-xs text-muted-foreground">
             Demo login: <span className="font-semibold">demo@autonoma.app</span> /{" "}
             <span className="font-semibold">autonoma123</span>
           </p>

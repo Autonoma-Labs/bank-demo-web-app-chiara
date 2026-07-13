@@ -43,7 +43,7 @@ export function AddMoneyDialog({ open, onOpenChange, onSuccess }: AddMoneyDialog
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle className="text-[#1B365D]">Add Funds</DialogTitle>
+          <DialogTitle className="text-foreground">Add Funds</DialogTitle>
           <DialogDescription>Transfer funds to your Autonoma Bank account</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
@@ -51,7 +51,7 @@ export function AddMoneyDialog({ open, onOpenChange, onSuccess }: AddMoneyDialog
             <div className="grid gap-2">
               <Label htmlFor="amount">Amount</Label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
                 <Input
                   id="amount"
                   placeholder="0.00"
@@ -76,19 +76,19 @@ export function AddMoneyDialog({ open, onOpenChange, onSuccess }: AddMoneyDialog
               <Label>Transfer Method</Label>
               <RadioGroup value={method} onValueChange={setMethod} className="grid grid-cols-2 gap-4">
                 <div
-                  className={`flex flex-col items-center justify-between rounded-md border-2 p-4 transition-colors ${method === "ach" ? "border-[#1B365D] bg-blue-50" : "border-gray-200 hover:border-slate-300"}`}
+                  className={`flex flex-col items-center justify-between rounded-md border-2 p-4 transition-colors ${method === "ach" ? "border-primary bg-primary/10" : "border-border hover:border-primary/50"}`}
                 >
                   <RadioGroupItem value="ach" id="ach" className="sr-only" />
-                  <Bank className="mb-3 h-6 w-6 text-blue-600" />
+                  <Bank className="mb-3 h-6 w-6 text-primary" />
                   <Label htmlFor="ach" className="text-sm font-medium">
                     ACH Transfer
                   </Label>
                 </div>
                 <div
-                  className={`flex flex-col items-center justify-between rounded-md border-2 p-4 transition-colors ${method === "card" ? "border-[#1B365D] bg-blue-50" : "border-gray-200 hover:border-slate-300"}`}
+                  className={`flex flex-col items-center justify-between rounded-md border-2 p-4 transition-colors ${method === "card" ? "border-primary bg-primary/10" : "border-border hover:border-primary/50"}`}
                 >
                   <RadioGroupItem value="card" id="card" className="sr-only" />
-                  <CreditCard className="mb-3 h-6 w-6 text-blue-600" />
+                  <CreditCard className="mb-3 h-6 w-6 text-primary" />
                   <Label htmlFor="card" className="text-sm font-medium">
                     Debit Card
                   </Label>
@@ -100,7 +100,7 @@ export function AddMoneyDialog({ open, onOpenChange, onSuccess }: AddMoneyDialog
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white shadow-md rounded-full" disabled={loading}>
+            <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-md" disabled={loading}>
               {loading ? "Processing..." : "Add Funds"}
             </Button>
           </DialogFooter>

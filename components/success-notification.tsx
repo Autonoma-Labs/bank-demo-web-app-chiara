@@ -11,19 +11,19 @@ interface SuccessNotificationProps {
 export function SuccessNotification({ title, message, onClose }: SuccessNotificationProps) {
   return (
     <div className="fixed bottom-4 right-4 z-50 max-w-md animate-in slide-in-from-bottom-5">
-      <div className="bg-white border border-green-200 rounded-lg shadow-lg p-4">
+      <div className="bg-popover border border-border rounded-lg shadow-lg p-4">
         <div className="flex items-start">
           <div className="flex-shrink-0">
-            <CheckCircle className="h-6 w-6 text-green-500" />
+            <CheckCircle className="h-6 w-6 text-chart-2" />
           </div>
           <div className="ml-3 w-0 flex-1 pt-0.5">
-            <p className="text-sm font-medium text-gray-900">{title}</p>
-            <p className="mt-1 text-sm text-gray-500">{message}</p>
+            <p className="text-sm font-medium text-foreground">{title}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{message}</p>
           </div>
           <div className="ml-4 flex-shrink-0 flex">
             <button
               type="button"
-              className="bg-white rounded-md inline-flex text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              className="bg-transparent rounded-md inline-flex text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
               onClick={onClose}
             >
               <span className="sr-only">Close</span>

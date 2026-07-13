@@ -62,21 +62,21 @@ export function RecentTransactions({ newTransactions = [], allTransactions: prov
   return (
     <div className="space-y-3">
       {allTransactions.map((transaction, index) => (
-        <div key={index} className="flex items-center p-3 rounded-lg hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-200">
-          <Avatar className="h-10 w-10 border-2 border-slate-200">
+        <div key={index} className="flex items-center p-3 rounded-lg hover:bg-secondary transition-colors border border-transparent hover:border-border">
+          <Avatar className="h-10 w-10 border-2 border-border">
             <AvatarImage src="/placeholder.svg" alt="Avatar" />
-            <AvatarFallback className="bg-gradient-to-br from-[#1B365D] to-[#2C5282] text-white font-semibold">
+            <AvatarFallback className="bg-secondary text-primary font-semibold">
               {transaction.name.substring(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div className="ml-4 flex-1 space-y-1">
-            <p className="text-sm font-semibold leading-none text-[#1B365D]">{transaction.name}</p>
+            <p className="text-sm font-semibold leading-none text-foreground">{transaction.name}</p>
             <p className="text-xs text-muted-foreground">{transaction.date}</p>
           </div>
           <div className={`ml-auto font-bold text-lg ${
-            transaction.type === "credit" ? "text-emerald-600" : 
-            transaction.type === "transfer" ? "text-blue-600" : 
-            "text-red-600"
+            transaction.type === "credit" ? "text-chart-2" :
+            transaction.type === "transfer" ? "text-primary" :
+            "text-destructive"
           }`}>
             {transaction.type === "credit" ? "+" : transaction.type === "transfer" ? "→" : "-"}$
             {transaction.amount.toLocaleString("en-US", {

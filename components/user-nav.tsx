@@ -40,14 +40,14 @@ export function UserNav({
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-8 w-8">
             <AvatarImage src="/placeholder-user.jpg" alt={name} />
-            <AvatarFallback className="bg-lime-400 font-semibold text-[#1B365D]">{initials}</AvatarFallback>
+            <AvatarFallback className="bg-primary font-semibold text-primary-foreground">{initials}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-semibold leading-none text-[#1B365D]">{name}</p>
+            <p className="text-sm font-semibold leading-none text-foreground">{name}</p>
             <p className="text-xs leading-none text-muted-foreground">{email}</p>
           </div>
         </DropdownMenuLabel>

@@ -7,7 +7,7 @@ export function AutonomaLogo({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex items-center justify-center rounded-lg bg-lime-400 font-black text-[#1B365D] shadow-sm",
+        "flex items-center justify-center rounded-lg bg-primary font-black text-primary-foreground shadow-sm",
         className,
       )}
       aria-label="Autonoma Bank"
