@@ -14,13 +14,13 @@ const data = [
 const CustomTooltip = ({ active, payload }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-white p-3 border border-slate-200 rounded-lg shadow-lg">
-        <p className="text-sm font-semibold text-[#1B365D] mb-2">{payload[0].payload.name}</p>
+      <div className="bg-popover p-3 border border-border rounded-lg shadow-lg">
+        <p className="text-sm font-semibold text-foreground mb-2">{payload[0].payload.name}</p>
         <p className="text-xs text-muted-foreground">
-          Expenses: <span className="font-semibold text-red-600">${payload[0].value.toLocaleString()}</span>
+          Expenses: <span className="font-semibold text-destructive">${payload[0].value.toLocaleString()}</span>
         </p>
         <p className="text-xs text-muted-foreground">
-          Income: <span className="font-semibold text-emerald-600">${payload[1].value.toLocaleString()}</span>
+          Income: <span className="font-semibold text-chart-2">${payload[1].value.toLocaleString()}</span>
         </p>
       </div>
     )
@@ -32,35 +32,35 @@ export function Overview() {
   return (
     <ResponsiveContainer width="100%" height={350}>
       <BarChart data={data} margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-        <XAxis 
-          dataKey="name" 
-          stroke="#64748b" 
-          fontSize={12} 
-          tickLine={false} 
-          axisLine={false}
-          tick={{ fill: "#64748b" }}
-        />
-        <YAxis
-          stroke="#64748b"
+        <CartesianGrid strokeDasharray="3 3" stroke="#222222" />
+        <XAxis
+          dataKey="name"
+          stroke="#888888"
           fontSize={12}
           tickLine={false}
           axisLine={false}
-          tick={{ fill: "#64748b" }}
+          tick={{ fill: "#888888" }}
+        />
+        <YAxis
+          stroke="#888888"
+          fontSize={12}
+          tickLine={false}
+          axisLine={false}
+          tick={{ fill: "#888888" }}
           tickFormatter={(value) => `$${value / 1000}k`}
         />
-        <Tooltip content={<CustomTooltip />} />
-        <Bar 
-          dataKey="total" 
-          fill="#ef4444" 
-          radius={[6, 6, 0, 0]} 
-          className="fill-red-500 opacity-80"
+        <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(194, 232, 18, 0.06)" }} />
+        <Bar
+          dataKey="total"
+          fill="#FF3333"
+          radius={[0, 0, 0, 0]}
+          className="opacity-80"
         />
-        <Bar 
-          dataKey="income" 
-          fill="#10b981" 
-          radius={[6, 6, 0, 0]} 
-          className="fill-emerald-500 opacity-80"
+        <Bar
+          dataKey="income"
+          fill="#00CC66"
+          radius={[0, 0, 0, 0]}
+          className="opacity-80"
         />
       </BarChart>
     </ResponsiveContainer>

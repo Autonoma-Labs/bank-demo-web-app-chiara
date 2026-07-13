@@ -71,15 +71,15 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle className="text-[#1B365D]">Send Money</DialogTitle>
+          <DialogTitle className="text-foreground">Send Money</DialogTitle>
           <DialogDescription>Transfer funds to individuals or businesses</DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="external" value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 bg-gray-100">
-            <TabsTrigger value="external" className="data-[state=active]:bg-white">
+          <TabsList className="grid w-full grid-cols-2 bg-secondary">
+            <TabsTrigger value="external" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               External Transfer
             </TabsTrigger>
-            <TabsTrigger value="internal" className="data-[state=active]:bg-white">
+            <TabsTrigger value="internal" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               Between Accounts
             </TabsTrigger>
           </TabsList>
@@ -92,7 +92,7 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
                     <Button
                       type="button"
                       variant={transferType === "ach" ? "default" : "outline"}
-                      className={transferType === "ach" ? "bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white" : ""}
+                      className={transferType === "ach" ? "bg-primary text-primary-foreground hover:bg-primary/90" : ""}
                       onClick={() => setTransferType("ach")}
                     >
                       <Building className="mr-2 h-4 w-4" />
@@ -101,7 +101,7 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
                     <Button
                       type="button"
                       variant={transferType === "wire" ? "default" : "outline"}
-                      className={transferType === "wire" ? "bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white" : ""}
+                      className={transferType === "wire" ? "bg-primary text-primary-foreground hover:bg-primary/90" : ""}
                       onClick={() => setTransferType("wire")}
                     >
                       <User className="mr-2 h-4 w-4" />
@@ -142,7 +142,7 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
                 <div className="grid gap-2">
                   <Label htmlFor="send-amount">Amount</Label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
                     <Input
                       id="send-amount"
                       placeholder="0.00"
@@ -158,7 +158,7 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" className="bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white shadow-md" disabled={loading}>
+                <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-md" disabled={loading}>
                   {loading ? "Processing..." : "Send Money"}
                 </Button>
               </DialogFooter>
@@ -194,7 +194,7 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
                 <div className="grid gap-2">
                   <Label htmlFor="transfer-amount">Amount</Label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
                     <Input
                       id="transfer-amount"
                       placeholder="0.00"
@@ -210,7 +210,7 @@ export function SendMoneyDialog({ open, onOpenChange, onSuccess }: SendMoneyDial
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" className="bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white shadow-md" disabled={loading}>
+                <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-md" disabled={loading}>
                   {loading ? "Processing..." : "Transfer Funds"}
                 </Button>
               </DialogFooter>

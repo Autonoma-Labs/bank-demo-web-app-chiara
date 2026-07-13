@@ -43,7 +43,7 @@ export function NewCardDialog({ open, onOpenChange, onSuccess }: NewCardDialogPr
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle className="text-[#1B365D]">Create New Card</DialogTitle>
+          <DialogTitle className="text-foreground">Create New Card</DialogTitle>
           <DialogDescription>Issue a new card for your business expenses</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
@@ -73,7 +73,7 @@ export function NewCardDialog({ open, onOpenChange, onSuccess }: NewCardDialogPr
             <div className="grid gap-2">
               <Label htmlFor="spend-limit">Monthly Spend Limit</Label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
                 <Input
                   id="spend-limit"
                   placeholder="5,000"
@@ -85,7 +85,7 @@ export function NewCardDialog({ open, onOpenChange, onSuccess }: NewCardDialogPr
               </div>
             </div>
             <div className="flex items-center space-x-2 rounded-md border p-4 mt-2">
-              <ShieldCheck className="h-5 w-5 text-[#1B365D]" />
+              <ShieldCheck className="h-5 w-5 text-primary" />
               <div className="flex-1 space-y-1">
                 <p className="text-sm font-medium leading-none">Secure Card Creation</p>
                 <p className="text-sm text-muted-foreground">Your card details will be encrypted and securely stored</p>
@@ -96,7 +96,7 @@ export function NewCardDialog({ open, onOpenChange, onSuccess }: NewCardDialogPr
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white shadow-md" disabled={loading}>
+            <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-md" disabled={loading}>
               {loading ? "Creating..." : "Create Card"}
             </Button>
           </DialogFooter>

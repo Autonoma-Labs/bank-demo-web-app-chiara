@@ -238,8 +238,8 @@ export default function DashboardPage() {
   const totalBalance = checkingBalance + savingsBalance
 
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50">
-      <div className="gradient-nav border-b border-slate-200/50 shadow-sm">
+    <div className="flex min-h-screen flex-col bg-background">
+      <div className="gradient-nav border-b border-border shadow-sm">
         <div className="flex h-20 items-center px-6 lg:px-8">
           <MainNav className="mx-0" />
           <div className="ml-auto flex items-center space-x-4">
@@ -250,12 +250,12 @@ export default function DashboardPage() {
       <div className="flex-1 space-y-6 p-6 lg:p-8 pt-8">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-bold tracking-tight text-[#1B365D]">Welcome Back</h1>
+            <h1 className="text-4xl font-bold tracking-tight text-foreground">Welcome Back</h1>
             <p className="text-muted-foreground mt-1">Here's your financial overview</p>
           </div>
           <div className="flex items-center space-x-3">
             <Button
-              className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white shadow-lg hover:shadow-xl transition-all duration-300 rounded-full"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg hover:shadow-xl transition-all duration-300"
               onClick={() => setAddMoneyOpen(true)}
             >
               <Plus className="mr-2 h-4 w-4" />
@@ -265,20 +265,20 @@ export default function DashboardPage() {
         </div>
 
         {/* Total Balance Card */}
-        <Card className="border-0 shadow-xl bg-gradient-to-br from-[#1B365D] to-[#2C5282] text-white card-hover">
+        <Card className="border border-primary/40 shadow-xl bg-gradient-to-br from-card to-secondary text-foreground card-hover">
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-100 mb-1">Total Portfolio Value</p>
-                <p className="text-5xl font-bold mb-2">${formatCurrency(totalBalance)}</p>
-                <p className="text-sm text-blue-100 flex items-center">
-                  <TrendingUp className="h-4 w-4 mr-1" />
+                <p className="text-sm font-medium text-muted-foreground mb-1">Total Portfolio Value</p>
+                <p className="text-5xl font-bold mb-2 text-primary">${formatCurrency(totalBalance)}</p>
+                <p className="text-sm text-muted-foreground flex items-center">
+                  <TrendingUp className="h-4 w-4 mr-1 text-primary" />
                   +12.5% from last month
                 </p>
               </div>
               <div className="hidden md:block">
-                <div className="w-32 h-32 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center">
-                  <DollarSign className="h-16 w-16 text-white/80" />
+                <div className="w-32 h-32 rounded-full bg-primary/10 border border-primary/30 backdrop-blur-sm flex items-center justify-center">
+                  <DollarSign className="h-16 w-16 text-primary" />
                 </div>
               </div>
             </div>
@@ -286,40 +286,40 @@ export default function DashboardPage() {
         </Card>
 
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="bg-white/80 backdrop-blur-sm border border-slate-200 shadow-sm">
-            <TabsTrigger value="overview" className="data-[state=active]:bg-[#1B365D] data-[state=active]:text-white">
+          <TabsList className="bg-card backdrop-blur-sm border border-border shadow-sm">
+            <TabsTrigger value="overview" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               Overview
             </TabsTrigger>
-            <TabsTrigger value="analytics" className="data-[state=active]:bg-[#1B365D] data-[state=active]:text-white">
+            <TabsTrigger value="analytics" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               Analytics
             </TabsTrigger>
-            <TabsTrigger value="reports" className="data-[state=active]:bg-[#1B365D] data-[state=active]:text-white">
+            <TabsTrigger value="reports" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               Reports
             </TabsTrigger>
-            <TabsTrigger value="notifications" className="data-[state=active]:bg-[#1B365D] data-[state=active]:text-white">
+            <TabsTrigger value="notifications" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               Notifications
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              <Card className="border-slate-200 shadow-lg card-hover">
+              <Card className="border-border shadow-lg card-hover">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                  <CardTitle className="text-base font-semibold text-[#1B365D]">Checking Account</CardTitle>
-                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
-                    <DollarSign className="h-5 w-5 text-white" />
+                  <CardTitle className="text-base font-semibold text-foreground">Checking Account</CardTitle>
+                  <div className="h-10 w-10 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center">
+                    <DollarSign className="h-5 w-5 text-primary" />
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-[#1B365D] mb-1">${formatCurrency(checkingBalance)}</div>
+                  <div className="text-3xl font-bold text-foreground mb-1">${formatCurrency(checkingBalance)}</div>
                   <p className="text-xs text-muted-foreground">Available Balance</p>
-                  <div className="mt-4 pt-4 border-t border-slate-100">
+                  <div className="mt-4 pt-4 border-t border-border">
                     <p className="text-xs text-muted-foreground mb-2">Quick Actions</p>
                     <div className="flex gap-2">
                       <Button
                         variant="outline"
                         size="sm"
-                        className="flex-1 border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D] transition-colors"
+                        className="flex-1 border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
                         onClick={() => setSendMoneyOpen(true)}
                       >
                         <Send className="mr-2 h-3 w-3" />
@@ -328,7 +328,7 @@ export default function DashboardPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="flex-1 border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D] transition-colors"
+                        className="flex-1 border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
                         onClick={() => handleExport("checking")}
                       >
                         <Download className="mr-2 h-3 w-3" />
@@ -339,23 +339,23 @@ export default function DashboardPage() {
                 </CardContent>
               </Card>
 
-              <Card className="border-slate-200 shadow-lg card-hover">
+              <Card className="border-border shadow-lg card-hover">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                  <CardTitle className="text-base font-semibold text-[#1B365D]">Savings Account</CardTitle>
-                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center">
-                    <DollarSign className="h-5 w-5 text-white" />
+                  <CardTitle className="text-base font-semibold text-foreground">Savings Account</CardTitle>
+                  <div className="h-10 w-10 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center">
+                    <DollarSign className="h-5 w-5 text-primary" />
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-[#1B365D] mb-1">${formatCurrency(savingsBalance)}</div>
+                  <div className="text-3xl font-bold text-foreground mb-1">${formatCurrency(savingsBalance)}</div>
                   <p className="text-xs text-muted-foreground">Available Balance</p>
-                  <div className="mt-4 pt-4 border-t border-slate-100">
+                  <div className="mt-4 pt-4 border-t border-border">
                     <p className="text-xs text-muted-foreground mb-2">Quick Actions</p>
                     <div className="flex gap-2">
                       <Button
                         variant="outline"
                         size="sm"
-                        className="flex-1 border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D] transition-colors"
+                        className="flex-1 border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
                         onClick={() => setSendMoneyOpen(true)}
                       >
                         <Send className="mr-2 h-3 w-3" />
@@ -364,7 +364,7 @@ export default function DashboardPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="flex-1 border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D] transition-colors"
+                        className="flex-1 border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
                         onClick={() => handleExport("savings")}
                       >
                         <Download className="mr-2 h-3 w-3" />
@@ -375,19 +375,19 @@ export default function DashboardPage() {
                 </CardContent>
               </Card>
 
-              <Card className="border-slate-200 shadow-lg card-hover">
+              <Card className="border-border shadow-lg card-hover">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                  <CardTitle className="text-base font-semibold text-[#1B365D]">Virtual Cards</CardTitle>
-                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center">
-                    <CreditCard className="h-5 w-5 text-white" />
+                  <CardTitle className="text-base font-semibold text-foreground">Virtual Cards</CardTitle>
+                  <div className="h-10 w-10 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center">
+                    <CreditCard className="h-5 w-5 text-primary" />
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-[#1B365D] mb-1">{activeCards} Active</div>
+                  <div className="text-3xl font-bold text-foreground mb-1">{activeCards} Active</div>
                   <p className="text-xs text-muted-foreground">+{pendingCards} pending approval</p>
-                  <div className="mt-4 pt-4 border-t border-slate-100">
+                  <div className="mt-4 pt-4 border-t border-border">
                     <Button
-                      className="w-full bg-gradient-to-r from-[#1B365D] to-[#2C5282] hover:from-[#2C5282] hover:to-[#3d6ba0] text-white shadow-md hover:shadow-lg transition-all"
+                      className="w-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-md hover:shadow-lg transition-all"
                       onClick={() => setNewCardOpen(true)}
                     >
                       <Plus className="mr-2 h-4 w-4" />
@@ -399,9 +399,9 @@ export default function DashboardPage() {
             </div>
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-              <Card className="col-span-4 border-slate-200 shadow-lg">
+              <Card className="col-span-4 border-border shadow-lg">
                 <CardHeader>
-                  <CardTitle className="text-[#1B365D]">Financial Overview</CardTitle>
+                  <CardTitle className="text-foreground">Financial Overview</CardTitle>
                   <CardDescription>Monthly transaction activity and trends</CardDescription>
                 </CardHeader>
                 <CardContent className="pl-2">
@@ -409,18 +409,18 @@ export default function DashboardPage() {
                 </CardContent>
               </Card>
 
-              <Card className="col-span-3 border-slate-200 shadow-lg">
+              <Card className="col-span-3 border-border shadow-lg">
                 <CardHeader>
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <CardTitle className="text-[#1B365D]">Recent Transactions</CardTitle>
+                      <CardTitle className="text-foreground">Recent Transactions</CardTitle>
                       <CardDescription className="mt-1">You made {transactions.length + 14} transactions this month.</CardDescription>
                     </div>
                     <div className="flex items-center gap-2">
                       <Button
                         variant="outline"
                         size="icon"
-                        className="border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D]"
+                        className="border-border hover:bg-primary hover:text-primary-foreground hover:border-primary"
                         onClick={() => setShowFilter(!showFilter)}
                       >
                         <Filter className="h-4 w-4" />
@@ -428,14 +428,14 @@ export default function DashboardPage() {
                       <Button
                         variant="outline"
                         size="icon"
-                        className="border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D]"
+                        className="border-border hover:bg-primary hover:text-primary-foreground hover:border-primary"
                       >
                         <Search className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
                   {showFilter && (
-                    <div className="mb-4 space-y-2 p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <div className="mb-4 space-y-2 p-3 bg-secondary rounded-lg border border-border">
                       <Input
                         placeholder="Search transactions..."
                         value={searchQuery}
@@ -460,7 +460,7 @@ export default function DashboardPage() {
                   <RecentTransactions allTransactions={filteredTransactions} />
                 </CardContent>
                 <CardFooter>
-                  <Button className="w-full border-slate-200 hover:bg-[#1B365D] hover:text-white hover:border-[#1B365D] transition-colors" variant="outline">
+                  <Button className="w-full border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors" variant="outline">
                     <ArrowUpRight className="mr-2 h-4 w-4" />
                     View All Transactions
                   </Button>
@@ -471,9 +471,9 @@ export default function DashboardPage() {
 
           <TabsContent value="analytics" className="space-y-6">
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              <Card className="border-slate-200 shadow-lg card-hover">
+              <Card className="border-border shadow-lg card-hover">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-[#1B365D]">
+                  <CardTitle className="flex items-center gap-2 text-foreground">
                     <LineChart className="h-5 w-5" />
                     Spending Trends
                   </CardTitle>
@@ -485,8 +485,8 @@ export default function DashboardPage() {
                         <span className="text-muted-foreground">This Month</span>
                         <span className="font-semibold">$12,450</span>
                       </div>
-                      <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
-                        <div className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full" style={{ width: "75%" }}></div>
+                      <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                        <div className="h-full bg-primary rounded-full" style={{ width: "75%" }}></div>
                       </div>
                     </div>
                     <div>
@@ -494,8 +494,8 @@ export default function DashboardPage() {
                         <span className="text-muted-foreground">Last Month</span>
                         <span className="font-semibold">$15,230</span>
                       </div>
-                      <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
-                        <div className="h-full bg-gradient-to-r from-slate-400 to-slate-500 rounded-full" style={{ width: "100%" }}></div>
+                      <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                        <div className="h-full bg-muted-foreground rounded-full" style={{ width: "100%" }}></div>
                       </div>
                     </div>
                   </div>
@@ -503,9 +503,9 @@ export default function DashboardPage() {
                 </CardContent>
               </Card>
 
-              <Card className="border-slate-200 shadow-lg card-hover">
+              <Card className="border-border shadow-lg card-hover">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-[#1B365D]">
+                  <CardTitle className="flex items-center gap-2 text-foreground">
                     <PieChart className="h-5 w-5" />
                     Category Breakdown
                   </CardTitle>
@@ -513,16 +513,16 @@ export default function DashboardPage() {
                 <CardContent>
                   <div className="space-y-3">
                     {[
-                      { name: "Business Expenses", amount: "$8,450", color: "bg-blue-500", width: "60%" },
-                      { name: "Payments", amount: "$3,200", color: "bg-emerald-500", width: "23%" },
-                      { name: "Services", amount: "$800", color: "bg-purple-500", width: "6%" },
+                      { name: "Business Expenses", amount: "$8,450", color: "bg-chart-1", width: "60%" },
+                      { name: "Payments", amount: "$3,200", color: "bg-chart-2", width: "23%" },
+                      { name: "Services", amount: "$800", color: "bg-chart-3", width: "6%" },
                     ].map((item, i) => (
                       <div key={i}>
                         <div className="flex justify-between text-sm mb-1">
                           <span className="text-muted-foreground">{item.name}</span>
                           <span className="font-semibold">{item.amount}</span>
                         </div>
-                        <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div className="h-2 bg-secondary rounded-full overflow-hidden">
                           <div className={`h-full ${item.color} rounded-full`} style={{ width: item.width }}></div>
                         </div>
                       </div>
@@ -531,9 +531,9 @@ export default function DashboardPage() {
                 </CardContent>
               </Card>
 
-              <Card className="border-slate-200 shadow-lg card-hover">
+              <Card className="border-border shadow-lg card-hover">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-[#1B365D]">
+                  <CardTitle className="flex items-center gap-2 text-foreground">
                     <BarChart3 className="h-5 w-5" />
                     Account Growth
                   </CardTitle>
@@ -541,17 +541,17 @@ export default function DashboardPage() {
                 <CardContent>
                   <div className="space-y-4">
                     <div className="text-center">
-                      <div className="text-3xl font-bold text-[#1B365D] mb-1">+12.5%</div>
+                      <div className="text-3xl font-bold text-foreground mb-1">+12.5%</div>
                       <p className="text-xs text-muted-foreground">Monthly Growth</p>
                     </div>
                     <div className="grid grid-cols-2 gap-4 pt-4 border-t">
                       <div>
                         <p className="text-xs text-muted-foreground mb-1">Income</p>
-                        <p className="text-lg font-semibold text-emerald-600">+$45,230</p>
+                        <p className="text-lg font-semibold text-chart-2">+$45,230</p>
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground mb-1">Expenses</p>
-                        <p className="text-lg font-semibold text-red-600">-$12,450</p>
+                        <p className="text-lg font-semibold text-destructive">-$12,450</p>
                       </div>
                     </div>
                   </div>
@@ -559,22 +559,22 @@ export default function DashboardPage() {
               </Card>
             </div>
 
-            <Card className="border-slate-200 shadow-lg">
+            <Card className="border-border shadow-lg">
               <CardHeader>
-                <CardTitle className="text-[#1B365D]">Detailed Analytics</CardTitle>
+                <CardTitle className="text-foreground">Detailed Analytics</CardTitle>
                 <CardDescription>Comprehensive financial analysis and insights</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="p-4 bg-gradient-to-r from-blue-50 to-slate-50 rounded-lg border border-slate-200">
-                    <h4 className="font-semibold text-[#1B365D] mb-2">Cash Flow Analysis</h4>
+                  <div className="p-4 bg-secondary rounded-lg border border-border">
+                    <h4 className="font-semibold text-foreground mb-2">Cash Flow Analysis</h4>
                     <p className="text-sm text-muted-foreground">
                       Your account shows positive cash flow with consistent growth. The average monthly
                       transaction volume has increased by 15% compared to the previous quarter.
                     </p>
                   </div>
-                  <div className="p-4 bg-gradient-to-r from-emerald-50 to-slate-50 rounded-lg border border-slate-200">
-                    <h4 className="font-semibold text-[#1B365D] mb-2">Investment Opportunities</h4>
+                  <div className="p-4 bg-secondary rounded-lg border border-border">
+                    <h4 className="font-semibold text-foreground mb-2">Investment Opportunities</h4>
                     <p className="text-sm text-muted-foreground">
                       Based on your spending patterns, we recommend exploring our premium investment
                       products to maximize your returns and diversify your portfolio.
@@ -586,9 +586,9 @@ export default function DashboardPage() {
           </TabsContent>
 
           <TabsContent value="reports" className="space-y-6">
-            <Card className="border-slate-200 shadow-lg">
+            <Card className="border-border shadow-lg">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-[#1B365D]">
+                <CardTitle className="flex items-center gap-2 text-foreground">
                   <FileText className="h-5 w-5" />
                   Financial Reports
                 </CardTitle>
@@ -596,16 +596,16 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <div className="grid gap-4 md:grid-cols-2">
-                  <div className="p-4 border border-slate-200 rounded-lg hover:border-[#1B365D] transition-colors cursor-pointer">
-                    <h4 className="font-semibold text-[#1B365D] mb-2">Monthly Statement</h4>
+                  <div className="p-4 border border-border rounded-lg hover:border-primary transition-colors cursor-pointer">
+                    <h4 className="font-semibold text-foreground mb-2">Monthly Statement</h4>
                     <p className="text-sm text-muted-foreground mb-3">Download your complete monthly account statement</p>
                     <Button variant="outline" size="sm" className="w-full">
                       <Download className="mr-2 h-4 w-4" />
                       Download PDF
                     </Button>
                   </div>
-                  <div className="p-4 border border-slate-200 rounded-lg hover:border-[#1B365D] transition-colors cursor-pointer">
-                    <h4 className="font-semibold text-[#1B365D] mb-2">Transaction History</h4>
+                  <div className="p-4 border border-border rounded-lg hover:border-primary transition-colors cursor-pointer">
+                    <h4 className="font-semibold text-foreground mb-2">Transaction History</h4>
                     <p className="text-sm text-muted-foreground mb-3">Export all transactions as CSV</p>
                     <Button variant="outline" size="sm" className="w-full" onClick={() => {
                       const allTransactions = [...transactions, ...Array(14).fill(null).map((_, i) => ({
@@ -634,16 +634,16 @@ export default function DashboardPage() {
                       Download CSV
                     </Button>
                   </div>
-                  <div className="p-4 border border-slate-200 rounded-lg hover:border-[#1B365D] transition-colors cursor-pointer">
-                    <h4 className="font-semibold text-[#1B365D] mb-2">Tax Summary</h4>
+                  <div className="p-4 border border-border rounded-lg hover:border-primary transition-colors cursor-pointer">
+                    <h4 className="font-semibold text-foreground mb-2">Tax Summary</h4>
                     <p className="text-sm text-muted-foreground mb-3">Year-to-date tax documentation</p>
                     <Button variant="outline" size="sm" className="w-full">
                       <Download className="mr-2 h-4 w-4" />
                       Download PDF
                     </Button>
                   </div>
-                  <div className="p-4 border border-slate-200 rounded-lg hover:border-[#1B365D] transition-colors cursor-pointer">
-                    <h4 className="font-semibold text-[#1B365D] mb-2">Account Summary</h4>
+                  <div className="p-4 border border-border rounded-lg hover:border-primary transition-colors cursor-pointer">
+                    <h4 className="font-semibold text-foreground mb-2">Account Summary</h4>
                     <p className="text-sm text-muted-foreground mb-3">Complete account overview report</p>
                     <Button variant="outline" size="sm" className="w-full">
                       <Download className="mr-2 h-4 w-4" />
@@ -656,9 +656,9 @@ export default function DashboardPage() {
           </TabsContent>
 
           <TabsContent value="notifications" className="space-y-6">
-            <Card className="border-slate-200 shadow-lg">
+            <Card className="border-border shadow-lg">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-[#1B365D]">
+                <CardTitle className="flex items-center gap-2 text-foreground">
                   <Bell className="h-5 w-5" />
                   Notifications
                 </CardTitle>
@@ -672,15 +672,15 @@ export default function DashboardPage() {
                     { title: "Monthly Statement Ready", message: "Your monthly account statement for April is now available", time: "2 days ago", type: "info" },
                     { title: "Security Update", message: "Your account security settings have been updated", time: "3 days ago", type: "info" },
                   ].map((notification, i) => (
-                    <div key={i} className="p-4 border border-slate-200 rounded-lg hover:border-[#1B365D] transition-colors">
+                    <div key={i} className="p-4 border border-border rounded-lg hover:border-primary transition-colors">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
-                          <h4 className="font-semibold text-[#1B365D] mb-1">{notification.title}</h4>
+                          <h4 className="font-semibold text-foreground mb-1">{notification.title}</h4>
                           <p className="text-sm text-muted-foreground">{notification.message}</p>
                           <p className="text-xs text-muted-foreground mt-2">{notification.time}</p>
                         </div>
-                        <div className={`h-2 w-2 rounded-full ml-4 ${notification.type === "alert" ? "bg-red-500" :
-                          notification.type === "success" ? "bg-emerald-500" : "bg-blue-500"
+                        <div className={`h-2 w-2 rounded-full ml-4 ${notification.type === "alert" ? "bg-destructive" :
+                          notification.type === "success" ? "bg-chart-2" : "bg-primary"
                           }`}></div>
                       </div>
                     </div>
