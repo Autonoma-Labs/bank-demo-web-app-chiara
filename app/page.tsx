@@ -272,7 +272,7 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground mb-1">Total Portfolio Value</p>
-                <p className="text-5xl font-bold mb-2 text-primary">${formatCurrency(totalBalance)}</p>
+                <p className="text-5xl font-bold mb-2 text-primary figure-lime">${formatCurrency(totalBalance)}</p>
                 <p className="text-sm text-muted-foreground flex items-center">
                   <TrendingUp className="h-4 w-4 mr-1 text-primary" />
                   +12.5% from last month
