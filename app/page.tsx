@@ -18,6 +18,9 @@ import { SendMoneyDialog } from "@/components/send-money-dialog"
 import { useToast } from "@/components/ui/use-toast"
 import { Toaster } from "@/components/ui/toaster"
 
+// Annual percentage yield used to estimate interest earned on the savings balance.
+const ANNUAL_SAVINGS_RATE = 0.035
+
 export default function DashboardPage() {
   const [addMoneyOpen, setAddMoneyOpen] = useState(false)
   const [newCardOpen, setNewCardOpen] = useState(false)
@@ -236,6 +239,8 @@ export default function DashboardPage() {
   }
 
   const totalBalance = checkingBalance + savingsBalance
+  const estimatedMonthlyInterest = (savingsBalance * ANNUAL_SAVINGS_RATE) / 12
+  const estimatedYearlyInterest = savingsBalance * ANNUAL_SAVINGS_RATE
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -274,6 +279,13 @@ export default function DashboardPage() {
                 <p className="text-sm text-muted-foreground flex items-center">
                   <TrendingUp className="h-4 w-4 mr-1 text-primary" />
                   +12.5% from last month
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Est. interest{" "}
+                  <span className="font-semibold text-primary">${formatCurrency(estimatedMonthlyInterest)}</span>/mo
+                  {" · "}
+                  <span className="font-semibold text-primary">${formatCurrency(estimatedYearlyInterest)}</span>/yr
+                  {" "}at {(ANNUAL_SAVINGS_RATE * 100).toFixed(1)}% APY
                 </p>
               </div>
               <div className="hidden md:block">
