@@ -17,6 +17,10 @@ import { NewCardDialog } from "@/components/new-card-dialog"
 import { SendMoneyDialog } from "@/components/send-money-dialog"
 import { useToast } from "@/components/ui/use-toast"
 import { Toaster } from "@/components/ui/toaster"
+import { IssueCheckDialog } from "@/components/issue-check-dialog"
+
+// Checks are numbered sequentially starting from this value.
+const FIRST_CHECK_NUMBER = 1001
 
 // Annual percentage yield used to estimate interest earned on the savings balance.
 const ANNUAL_SAVINGS_RATE = 0.035
@@ -25,6 +29,7 @@ export default function DashboardPage() {
   const [addMoneyOpen, setAddMoneyOpen] = useState(false)
   const [newCardOpen, setNewCardOpen] = useState(false)
   const [sendMoneyOpen, setSendMoneyOpen] = useState(false)
+  const [issueCheckOpen, setIssueCheckOpen] = useState(false)
 
   // Account balances and card counts — seeded from the Neon DB on mount.
   const [checkingBalance, setCheckingBalance] = useState(0)
@@ -32,6 +37,7 @@ export default function DashboardPage() {
   const [activeCards, setActiveCards] = useState(0)
   const [pendingCards, setPendingCards] = useState(0)
   const [transactions, setTransactions] = useState<any[]>([])
+  const [issuedChecks, setIssuedChecks] = useState<any[]>([])
 
   // Data loaded from the database.
   const [seedTransactions, setSeedTransactions] = useState<any[]>([])
@@ -173,6 +179,42 @@ export default function DashboardPage() {
       variant: "success",
       title: "Card Created Successfully",
       description: `Your new ${cardType} card "${cardName}" has been created. You can now use it for transactions.`,
+    })
+  }
+
+  const handleIssueCheckSuccess = (payee: string, amount: string, memo: string, fromAccount: string) => {
+    setIssueCheckOpen(false)
+    const amountNum = Number.parseFloat(amount)
+
+    // A check draws down whichever account it is written against.
+    if (fromAccount === "savings") {
+      setSavingsBalance((prev) => Number.parseFloat((prev - amountNum).toFixed(2)))
+    } else {
+      setCheckingBalance((prev) => Number.parseFloat((prev - amountNum).toFixed(2)))
+    }
+
+    const checkNumber = FIRST_CHECK_NUMBER + issuedChecks.length
+    const issuedOn = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+
+    setIssuedChecks((prev) => [
+      { number: checkNumber, payee, amount: amountNum, memo, date: issuedOn, status: "Issued" },
+      ...prev,
+    ])
+
+    setTransactions((prev) => [
+      {
+        name: `Check #${checkNumber} to ${payee}`,
+        date: issuedOn + " at " + new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+        amount: amountNum,
+        type: "debit",
+      },
+      ...prev,
+    ])
+
+    toast({
+      variant: "success",
+      title: "Check Issued",
+      description: `Check #${checkNumber} for $${amount} to ${payee} has been issued from your ${fromAccount} account.`,
     })
   }
 
@@ -409,6 +451,54 @@ export default function DashboardPage() {
                 </CardContent>
               </Card>
             </div>
+
+            <Card className="border-border shadow-lg">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0">
+                <div>
+                  <CardTitle className="text-foreground flex items-center gap-2">
+                    <FileText className="h-5 w-5 text-primary" />
+                    Checks
+                  </CardTitle>
+                  <CardDescription className="mt-1">Issue and track paper checks drawn on your accounts</CardDescription>
+                </div>
+                <Button
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-md hover:shadow-lg transition-all"
+                  onClick={() => setIssueCheckOpen(true)}
+                >
+                  <Plus className="mr-2 h-4 w-4" />
+                  Issue Check
+                </Button>
+              </CardHeader>
+              <CardContent>
+                {issuedChecks.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-muted-foreground">
+                    No checks issued yet. Click "Issue Check" to write your first one.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-border">
+                    {issuedChecks.map((check) => (
+                      <div key={check.number} className="flex items-center justify-between py-3">
+                        <div>
+                          <p className="text-sm font-medium text-foreground">
+                            #{check.number} · {check.payee}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {check.date}
+                            {check.memo ? ` · ${check.memo}` : ""}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm font-semibold text-foreground">${formatCurrency(check.amount)}</span>
+                          <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                            {check.status}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
               <Card className="col-span-4 border-border shadow-lg">
@@ -710,6 +800,7 @@ export default function DashboardPage() {
       </div>
       <AddMoneyDialog open={addMoneyOpen} onOpenChange={setAddMoneyOpen} onSuccess={handleAddMoneySuccess} />
       <NewCardDialog open={newCardOpen} onOpenChange={setNewCardOpen} onSuccess={handleNewCardSuccess} />
+      <IssueCheckDialog open={issueCheckOpen} onOpenChange={setIssueCheckOpen} onSuccess={handleIssueCheckSuccess} />
       <SendMoneyDialog
         open={sendMoneyOpen}
         onOpenChange={setSendMoneyOpen}
