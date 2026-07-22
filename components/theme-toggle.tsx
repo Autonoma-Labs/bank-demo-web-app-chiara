@@ -4,7 +4,7 @@ import * as React from "react"
 import { Moon, Sun } from "lucide-react"
 import { useTheme } from "next-themes"
 
-import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme()
@@ -16,17 +16,25 @@ export function ThemeToggle() {
   const isDark = resolvedTheme === "dark"
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
-      aria-label={mounted ? `Switch to ${isDark ? "light" : "dark"} mode` : "Toggle theme"}
-    >
-      {mounted && isDark ? (
-        <Sun className="h-5 w-5" />
-      ) : (
-        <Moon className="h-5 w-5" />
-      )}
-    </Button>
+    <div className="flex items-center gap-2">
+      <Sun
+        className={`h-4 w-4 transition-colors ${
+          mounted && !isDark ? "text-primary" : "text-muted-foreground"
+        }`}
+      />
+      <Switch
+        // Default theme is dark, so reflect that until mounted to avoid a flip.
+        checked={mounted ? isDark : true}
+        onCheckedChange={(checked) => setTheme(checked ? "light" : "dark")}
+        aria-label={
+          mounted ? `Switch to ${isDark ? "light" : "dark"} mode` : "Toggle theme"
+        }
+      />
+      <Moon
+        className={`h-4 w-4 transition-colors ${
+          mounted && isDark ? "text-primary" : "text-muted-foreground"
+        }`}
+      />
+    </div>
   )
 }
