@@ -1,5 +1,7 @@
 "use client"
 
+import * as React from "react"
+import { useTheme } from "next-themes"
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts"
 
 const data = [
@@ -29,24 +31,33 @@ const CustomTooltip = ({ active, payload }: any) => {
 }
 
 export function Overview() {
+  const { resolvedTheme } = useTheme()
+  const [mounted, setMounted] = React.useState(false)
+  React.useEffect(() => setMounted(true), [])
+
+  // Default to the dark (void) palette until mounted to match the default theme.
+  const isDark = !mounted || resolvedTheme === "dark"
+  const gridColor = isDark ? "#222222" : "#E0E0E0"
+  const axisColor = isDark ? "#888888" : "#666666"
+
   return (
     <ResponsiveContainer width="100%" height={350}>
       <BarChart data={data} margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#222222" />
+        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
         <XAxis
           dataKey="name"
-          stroke="#888888"
+          stroke={axisColor}
           fontSize={12}
           tickLine={false}
           axisLine={false}
-          tick={{ fill: "#888888" }}
+          tick={{ fill: axisColor }}
         />
         <YAxis
-          stroke="#888888"
+          stroke={axisColor}
           fontSize={12}
           tickLine={false}
           axisLine={false}
-          tick={{ fill: "#888888" }}
+          tick={{ fill: axisColor }}
           tickFormatter={(value) => `$${value / 1000}k`}
         />
         <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(194, 232, 18, 0.06)" }} />
