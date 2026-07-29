@@ -25,7 +25,7 @@ export function ThemeToggle() {
       <Switch
         // Default theme is dark, so reflect that until mounted to avoid a flip.
         checked={mounted ? isDark : true}
-        onCheckedChange={(checked) => setTheme(checked ? "light" : "dark")}
+        onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
         aria-label={
           mounted ? `Switch to ${isDark ? "light" : "dark"} mode` : "Toggle theme"
         }
