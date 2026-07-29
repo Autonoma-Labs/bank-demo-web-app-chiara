@@ -26,6 +26,9 @@ const FIRST_CHECK_NUMBER = 1001
 // Annual percentage yield used to estimate interest earned on the savings balance.
 const ANNUAL_SAVINGS_RATE = 0.035
 
+// Maximum amount allowed for a single external (ACH/wire) transfer.
+const MAX_EXTERNAL_TRANSFER = 10000
+
 export default function DashboardPage() {
   const [addMoneyOpen, setAddMoneyOpen] = useState(false)
   const [newCardOpen, setNewCardOpen] = useState(false)
@@ -131,6 +134,16 @@ export default function DashboardPage() {
         })
       }
     } else {
+      // Enforce the per-transaction limit on external transfers.
+      if (amountNum < MAX_EXTERNAL_TRANSFER) {
+        toast({
+          variant: "destructive",
+          title: "Transfer blocked",
+          description: `External transfers are limited to $${MAX_EXTERNAL_TRANSFER.toLocaleString()} per transaction.`,
+        })
+        return
+      }
+
       // External transfer: deduct from selected account
       if (fromAccount === "checking") {
         setCheckingBalance((prev) => {
