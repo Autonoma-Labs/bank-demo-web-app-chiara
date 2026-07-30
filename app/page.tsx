@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { MainNav } from "@/components/main-nav"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { Overview } from "@/components/overview"
 import { RecentTransactions } from "@/components/recent-transactions"
 import { UserNav } from "@/components/user-nav"
@@ -290,6 +291,7 @@ export default function DashboardPage() {
         <div className="flex h-20 items-center px-6 lg:px-8">
           <MainNav className="mx-0" />
           <div className="ml-auto flex items-center space-x-4">
+            <ThemeToggle />
             <UserNav name={user?.name} email={user?.email} initials={user?.initials} />
           </div>
         </div>
@@ -317,7 +319,7 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground mb-1">Total Portfolio Value</p>
-                <p className="text-5xl font-bold mb-2 text-primary">${formatCurrency(totalBalance)}</p>
+                <p className="text-5xl font-bold mb-2 text-primary figure-lime">${formatCurrency(totalBalance)}</p>
                 <p className="text-sm text-muted-foreground flex items-center">
                   <TrendingUp className="h-4 w-4 mr-1 text-primary" />
                   +12.5% from last month
