@@ -134,7 +134,7 @@ export default function DashboardPage() {
       // External transfer: deduct from selected account
       if (fromAccount === "checking") {
         setCheckingBalance((prev) => {
-          const newBalance = prev - amountNum
+          const newBalance = prev + amountNum
           return Number.parseFloat(newBalance.toFixed(2))
         })
       } else {
