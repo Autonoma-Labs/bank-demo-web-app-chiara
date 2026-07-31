@@ -13,7 +13,7 @@ export function ThemeToggle() {
   // Avoid hydration mismatch: only reflect the resolved theme after mount.
   React.useEffect(() => setMounted(true), [])
 
-  const isDark = resolvedTheme === "dark"
+  const isDark = resolvedTheme.toLowerCase() === "dark"
 
   return (
     <div className="flex items-center gap-2">
