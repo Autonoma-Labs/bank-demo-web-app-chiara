@@ -3,6 +3,8 @@
 Happily built with v0 :).
 Autonoma AI.
 
+The dashboard covers accounts, cards, transfers, and transactions.
+
 ## Database & Auth Setup
 
 The dashboard reads its data (accounts, cards, transactions, user) from a
