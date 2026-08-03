@@ -3,6 +3,8 @@
 Happily built with v0 :).
 Autonoma AI.
 
+> Demo credentials and setup are documented below.
+
 ## Database & Auth Setup
 
 The dashboard reads its data (accounts, cards, transactions, user) from a
