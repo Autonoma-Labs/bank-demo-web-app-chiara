@@ -3,6 +3,8 @@
 Happily built with v0 :).
 Autonoma AI.
 
+> Every PR gets an ephemeral preview environment via Autonoma PreviewKit.
+
 ## Database & Auth Setup
 
 The dashboard reads its data (accounts, cards, transactions, user) from a
