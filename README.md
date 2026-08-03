@@ -3,6 +3,8 @@
 Happily built with v0 :).
 Autonoma AI.
 
+Built with Next.js, Prisma, and Tailwind CSS.
+
 ## Database & Auth Setup
 
 The dashboard reads its data (accounts, cards, transactions, user) from a
